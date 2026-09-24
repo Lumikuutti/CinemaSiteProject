@@ -11,3 +11,10 @@ fix: salasanan tarkistus
 docs: päivitä README
 style: CSS muokkailuja
 edit: elokuvalistan koodin yksinkertaistumista.
+
+# Branch nimien esimerkit
+
+feature/login
+feature/database
+feature/movies
+fix/login-error
