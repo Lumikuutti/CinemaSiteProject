@@ -37,3 +37,7 @@ WHERE Users.username LIKE '%gsnoday0%';
 SELECT Venues.city, Venues.name, Venues.address
 FROM Venues
 ORDER BY Venues.city, name;
+
+-- Delete specific user's information
+DELETE FROM Orders WHERE user_id = (SELECT user_id FROM Users WHERE username = 'gsnoday0');
+DELETE FROM Users WHERE username = 'gsnoday0';
