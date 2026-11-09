@@ -1,7 +1,7 @@
 USE cinemasite;
 
 -- Show the information of Movies (And sort them in alphabetical order?)
-SELECT Movies.movie_id, Movie.movie_name, Movies.movie_length, Movies.movie_desc, Movies.movie_age_rating, Movies.movie_director, Movies.movie_poster, Movies.movie_genres, Showings.showing_date, Showings.movie_ticket_price
+SELECT Movies.movie_id, Movies.movie_name, Movies.movie_length, Movies.movie_desc, Movies.movie_age_rating, Movies.movie_director, Movies.movie_poster, Movies.movie_genres, Showings.showing_date, Showings.movie_ticket_price
 FROM Showings
 JOIN Movies ON Movies.movie_id = Showings.movie_id
 ORDER BY Movies.movie_name DESC;
@@ -19,9 +19,9 @@ ORDER BY movie_length;
 -- Give age_rating terms
 SELECT Movies.movie_name, Movies.movie_age_rating,
 CASE
-    WHEN Movies.movie_age_rating <= 3 THEN 'All ages',
-    WHEN Movies.movie_age_rating <= 7 THEN 'Childrens Movie',
-    WHEN Movies.movie_age_rating <= 12 THEN 'Pre-Teen Movie',
+    WHEN Movies.movie_age_rating <= 3 THEN 'All ages'
+    WHEN Movies.movie_age_rating <= 7 THEN 'Childrens Movie'
+    WHEN Movies.movie_age_rating <= 12 THEN 'Pre-Teen Movie'
     WHEN Movies.movie_age_rating <= 16 THEN 'Teen Movie'
     ELSE 'Adult Movie'
     END AS rating_name
