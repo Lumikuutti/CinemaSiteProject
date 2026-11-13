@@ -20,7 +20,7 @@ CREATE TABLE Movies (
   movie_desc TEXT,
   movie_age_rating INT,
   movie_director VARCHAR(255) NOT NULL,
-  movie_poster BINARY,
+  movie_poster VARCHAR(255) NOT NULL,
   movie_genres VARCHAR(255) NOT NULL
 );
 
