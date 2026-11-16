@@ -1,0 +1,58 @@
+body {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#header {
+    position: fixed;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    width: 75%;
+    height: 20%;
+    /* flex: 2; */
+    background-color: aqua;
+}
+
+#nav {
+    display: flex;
+    flex: 1;
+    background-color: aquamarine;
+}
+
+#banner {
+    flex: 3;
+    background-color: blueviolet;
+}
+
+.main {
+    width: 75%;
+    height: 70%;
+    /* flex: 7; */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background-color: blue;
+}
+
+#random-movies {
+    display: flex;
+    background-color: aliceblue;
+}
+
+#random-shows {
+    display: flex;
+    background-color: antiquewhite;
+}
+
+footer {
+    width: 100%;
+    height: 10%;
+    background-color: black;
+    position: fixed;
+    bottom: 0;
+    /* flex: 1; */
+}
