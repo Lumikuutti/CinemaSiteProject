@@ -64,3 +64,18 @@ export async function deleteUser(req, res) {
     res.status(500).json({ error: 'Database error' });
   }
 }
+
+export async function loginUser(req, res) {
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Username and password required' });
+  }
+
+  const user = await User.getUserByUsername(username);
+  if (!user || user.password !== password) {
+    return res.status(401).json({ error: 'Invalid username or password' });
+  }
+
+  const { password: _, ...safeUser } = user;
+  res.json(safeUser);
+}

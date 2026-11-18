@@ -38,3 +38,11 @@ export async function deleteUser(id) {
   const [result] = await pool.query('DELETE FROM Users WHERE user_id = ?', [id]);
   return result.affectedRows > 0;
 }
+
+export async function getUserByUsername(username) {
+  const [rows] = await pool.query(
+    'SELECT user_id, username, password, email, user_role, created_at FROM Users WHERE username = ?',
+    [username]
+  );
+  return rows[0] ?? null;
+}
