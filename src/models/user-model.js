@@ -1,1 +1,40 @@
 import pool from '../utils/database.js';
+
+export async function getAllUsers() {
+  const [rows] = await pool.query(
+    'SELECT user_id, username, email, user_role, created_at FROM Users ORDER BY username'
+  );
+  return rows;
+}
+
+export async function getUserById(id) {
+  const [rows] = await pool.query(
+    'SELECT user_id, username, email, user_role, created_at FROM Users WHERE user_id = ?',
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+export async function createUser(u) {
+  const [result] = await pool.query(
+    `INSERT INTO Users (username, password, email, user_role)
+     VALUES (?, ?, ?, ?)`,
+    [u.username, u.password, u.email, u.user_role ?? 'user']
+  );
+  return result.insertId;
+}
+
+export async function updateUser(id, u) {
+  const [result] = await pool.query(
+    `UPDATE Users 
+     SET username = ?, password = ?, email = ?, user_role = ? 
+     WHERE user_id = ?`,
+    [u.username, u.password, u.email, u.user_role ?? 'user', id]
+  );
+  return result.affectedRows > 0;
+}
+
+export async function deleteUser(id) {
+  const [result] = await pool.query('DELETE FROM Users WHERE user_id = ?', [id]);
+  return result.affectedRows > 0;
+}
