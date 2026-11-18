@@ -23,10 +23,10 @@ export async function createMovie(m) {
 
 export async function updateMovie(id, m) {
     const [result] = await pool.query(
-  'UPDATE Movies SET movie_name = ?, movie_length = ?, movie_desc = ?, movie_age_rating = ?, movie_director = ?, movie_poster = ?, movie_genres = ? WHERE movie_id = ?',
-  [m.movie_name, m.movie_length, m.movie_desc ?? null, m.movie_age_rating ?? null,
-   m.movie_director, m.movie_poster, m.movie_genres, id]
-);
+        'UPDATE Movies SET movie_name = ?, movie_length = ?, movie_desc = ?, movie_age_rating = ?, movie_director = ?, movie_poster = ?, movie_genres = ? WHERE movie_id = ?',
+        [m.movie_name, m.movie_length, m.movie_desc ?? null, m.movie_age_rating ?? null,
+         m.movie_director, m.movie_poster, m.movie_genres, id]
+    );
     return result.affectedRows > 0;
 }
 
