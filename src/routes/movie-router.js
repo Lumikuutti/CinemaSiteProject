@@ -5,6 +5,6 @@ const router = Router();
 
 router.get('/', getMovies);
 router.get('/:id', getMovie);
-router.delete('/id', removeMovie);
+router.delete('/:id', removeMovie);
 
 export default router;
