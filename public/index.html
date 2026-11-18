@@ -10,7 +10,7 @@
     <div id="header">
       <div id="nav">
         <!--Insert logo-->
-        <a href="home.html">Home</a>
+        <a href="index.html">Home</a>
         <a href="movies.html">Movies</a>
         <a href="showings.html">Showing Now</a>
         <a href="user.html">Profile</a>
@@ -21,6 +21,20 @@
       </div>
     </div>
     <div class="main">
+      <table id="movie-table" border="1">
+        <thead>
+          <tr>
+            <th>Poster</th>
+            <th>Name</th>
+            <th>Length</th>
+            <th>Age Rating</th>
+            <th>Director</th>
+            <th>Genres</th>
+          </tr>
+        </thead>
+        <tbody id="movie-rows"></tbody>
+      </table>
+      <p id="message" role="status"></p>
       <div id="random-movies"></div>
       <div id="random-shows"></div>
     </div>
@@ -29,5 +43,6 @@
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/index.js"></script>
   </body>
 </html>

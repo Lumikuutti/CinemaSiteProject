@@ -3,37 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Manage movies</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
         <!--Insert logo-->
-        <a href="home-admin.html">Home</a>
-        <a href="movies-admin.html">Movies</a>
-        <a href="showings-admin.html">Showing Now</a>
-        <a href="users-admin.html">Users</a>
-        <!--Insert button etc for login/register that shows username and prof pic if logged in-->
-      </div>
-      <div id="banner">
-        <!--Insert hero banner img-->
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="showings.html">Showing Now</a>
+        <a href="user.html">Profile</a>
       </div>
     </div>
     <div class="main">
-      <div id="search">
-        <!--Insert search bar stuff-->
-      </div>
-      <div id="movies-list">
-        <div id="movies">
-          <!--Insert movie tables with admin options-->
-        </div>
-      </div>
+        <h1>Movies</h1>
+
+        <table border="1">
+          <thead>
+            <tr>
+              <th>Poster</th><th>Name</th><th>Length</th><th>Age Rating</th><th>Director</th><th>Genres</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="movie-rows"></tbody>
+        </table>
+
+        <h2 id="form-title">Add a movie</h2>
+        <form id="add-form">
+          <label>Name <input name="movie_name" required></label><br>
+          <label>Length (minutes) <input name="movie_length" type="number" min="1" required></label><br>
+          <label>Director <input name="movie_director" required></label><br>
+          <label>Genres <input name="movie_genres" placeholder="Drama, Comedy" required></label><br>
+          <label>Age rating <input name="movie_age_rating" type="number" min="0"></label><br>
+          <label>Poster <input name="movie_poster" placeholder="Enter URL..." required></label><br>
+          <label>Description <textarea name="movie_desc" rows="3"></textarea></label><br>
+          <button type="submit" id="submit-btn">Add movie</button>
+          <button type="button" id="cancel-btn" hidden>Cancel</button>
+        </form>
+        <p id="message" role="status"></p>
     </div>
-    <dialog id="login"></dialog>
-    <dialog id="register"></dialog>
-    <dialog id="movie"></dialog>
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/movies-admin.js"></script>
   </body>
 </html>
