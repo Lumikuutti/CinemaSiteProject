@@ -25,7 +25,8 @@ body {
 
 #banner {
     flex: 3;
-    background-color: blueviolet;
+    background-image: url(images/cinema_vault_banner_placeholder);
+    background-color: rgb(195, 146, 240);
 }
 
 .main {
