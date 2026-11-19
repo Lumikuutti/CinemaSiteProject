@@ -34,13 +34,15 @@ export async function addUser(req, res) {
 }
 
 export async function updateUser(req, res) {
-  const error = validate(req.body);
-  if (error) return res.status(400).json({ error });
+  const { username, email } = req.body;
+  if (!username || !email) {
+    return res.status(400).json({ error: 'Missing fields: username, email' });
+  }
 
   try {
     const ok = await User.updateUser(req.params.id, req.body);
     if (!ok) return res.status(404).json({ error: 'User not found' });
-    
+
     const updatedUser = await User.getUserById(req.params.id);
     res.json(updatedUser);
   } catch (err) {

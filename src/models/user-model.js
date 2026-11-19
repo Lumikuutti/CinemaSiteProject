@@ -25,11 +25,21 @@ export async function createUser(u) {
 }
 
 export async function updateUser(id, u) {
+  if (u.password) {
+    const [result] = await pool.query(
+      `UPDATE Users 
+       SET username = ?, password = ?, email = ?, user_role = ? 
+       WHERE user_id = ?`,
+      [u.username, u.password, u.email, u.user_role ?? 'user', id]
+    );
+    return result.affectedRows > 0;
+  }
+
   const [result] = await pool.query(
     `UPDATE Users 
-     SET username = ?, password = ?, email = ?, user_role = ? 
+     SET username = ?, email = ?, user_role = ? 
      WHERE user_id = ?`,
-    [u.username, u.password, u.email, u.user_role ?? 'user', id]
+    [u.username, u.email, u.user_role ?? 'user', id]
   );
   return result.affectedRows > 0;
 }

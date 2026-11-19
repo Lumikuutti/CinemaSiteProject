@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage venues</title>
+  </head>
+  <body>
+    <div id="header">
+      <div id="nav">
+        <!--Insert logo-->
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="showings.html">Showing Now</a>
+        <a href="user.html">Profile</a>
+      </div>
+    </div>
+    <div class="main">
+      <h1>Venues</h1>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>City</th>
+            <th>Address</th>
+            <th>Area Code</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="venue-rows"></tbody>
+      </table>
+
+      <h2 id="form-title">Add a venue</h2>
+      <form id="add-form">
+        <label>Name <input name="name" required /></label><br />
+        <label>City <input name="city" required /></label><br />
+        <label>Address <input name="address" required /></label><br />
+        <label>Area code <input name="area_code" type="number" required /></label><br />
+        <button type="submit" id="submit-btn">Add venue</button>
+        <button type="button" id="cancel-btn" hidden>Cancel</button>
+      </form>
+      <p id="message" role="status"></p>
+    </div>
+    <footer>
+      <!--Insert footer stuff-->
+    </footer>
+    <script src="js/venues-admin.js"></script>
+  </body>
+</html>

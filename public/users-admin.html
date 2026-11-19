@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Manage users</title>
   </head>
   <body>
     <div id="header">
@@ -13,24 +13,165 @@
         <a href="movies-admin.html">Movies</a>
         <a href="showings-admin.html">Showing Now</a>
         <a href="users-admin.html">Users</a>
-        <!--Insert button etc for login/register that shows username and prof pic if logged in-->
+        <a href="venues-admin.html">Venues</a>
+
+        <button id="login-open-btn" type="button">Login</button>
+        <button id="register-open-btn" type="button">Register</button>
+        <span id="nav-username" hidden></span>
+        <button id="logout-btn" type="button" hidden>Logout</button>
       </div>
       <div id="banner">
         <!--Insert hero banner img-->
       </div>
     </div>
+
     <div class="main">
-      <div id="users-list">
-        <div id="movies">
-          <!--Insert user table with admin options-->
-        </div>
-      </div>
+      <h1>Users</h1>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Created At</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="user-rows"></tbody>
+      </table>
+
+      <h2 id="form-title">Add a user</h2>
+      <form id="add-form">
+        <label>
+          Username
+          <input name="username" minlength="3" maxlength="50" required />
+        </label><br />
+
+        <label>
+          Email
+          <input name="email" type="email" required />
+        </label><br />
+
+        <label>
+          Password
+          <input id="form-password" name="password" type="password" minlength="6" required />
+        </label>
+        <small id="password-hint" hidden>(Leave blank to keep current password)</small><br />
+
+        <label>
+          Role
+          <select name="user_role">
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+          </select>
+        </label><br />
+
+        <button type="submit" id="submit-btn">Add user</button>
+        <button type="button" id="cancel-btn" hidden>Cancel</button>
+      </form>
+      <p id="message" role="status"></p>
     </div>
-    <dialog id="login"></dialog>
-    <dialog id="register"></dialog>
-    <dialog id="user"></dialog>
+
+    <!-- Login Dialog -->
+    <dialog id="login">
+      <div>
+        <h2>Login</h2>
+        <button id="close-login" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="login-form">
+        <div>
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit">Log in</button>
+        <p id="login-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <!-- Register Dialog -->
+    <dialog id="register">
+      <div>
+        <h2>Register</h2>
+        <button id="close-register" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="register-form">
+        <div>
+          <label for="register-username">Username</label>
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            minlength="3"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-email">Email</label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-password">Password</label>
+          <input
+            id="register-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-password-confirm">Confirm Password</label>
+          <input
+            id="register-password-confirm"
+            name="password-confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit">Create account</button>
+        <p id="register-message" role="status"></p>
+      </form>
+    </dialog>
+
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/users-admin.js"></script>
   </body>
 </html>
