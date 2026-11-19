@@ -1,38 +1,62 @@
 body {
     display: flex;
     height: 100%;
+    width: 100%;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    background-color: rgb(59, 57, 57);
 }
 
 #header {
-    position: fixed;
-    top: 0;
+    position: absolute;
+    top: 0%;
     display: flex;
     flex-direction: column;
     width: 75%;
-    height: 20%;
-    /* flex: 2; */
+    height: 30%;
     background-color: aqua;
 }
 
 #nav {
+    min-height: 30px;
+    padding: 0.5em;
     display: flex;
     flex: 1;
     background-color: aquamarine;
 }
 
+#logo {
+    flex: 1;
+    background-image: url(../images/cinema_vault_logo.png);
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#nav a {
+    flex: 1;
+    align-self: center;
+    text-align: center;
+}
+
+#user {
+    flex: 5
+}
+
 #banner {
     flex: 3;
-    background-image: url(images/cinema_vault_banner_placeholder);
+    background-image: url(../images/cinema_vault_banner_placeholder.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: right;
     background-color: rgb(195, 146, 240);
 }
 
 .main {
+    margin-top: 15%;
     width: 75%;
-    height: 70%;
-    /* flex: 7; */
+    height: 65%;
     display: flex;
     justify-content: space-around;
     align-items: center;
@@ -51,9 +75,6 @@ body {
 
 footer {
     width: 100%;
-    height: 10%;
+    height: 5%;
     background-color: black;
-    position: fixed;
-    bottom: 0;
-    /* flex: 1; */
 }
