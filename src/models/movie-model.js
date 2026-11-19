@@ -6,7 +6,7 @@ export async function getAllMovies() {
 }
 
 export async function getMovieById(id) {
-    const [rows] = await pool.query('SELECT * FROM Movies WHERE movie_id', [id]);
+    const [rows] = await pool.query('SELECT * FROM Movies WHERE movie_id = ?', [id]);
     return rows[0] ?? null;
 }
 

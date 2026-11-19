@@ -34,7 +34,12 @@
           <label>Director <input name="movie_director" required></label><br>
           <label>Genres <input name="movie_genres" placeholder="Drama, Comedy" required></label><br>
           <label>Age rating <input name="movie_age_rating" type="number" min="0"></label><br>
-          <label>Poster <input name="movie_poster" placeholder="Enter URL..." required></label><br>
+
+          Poster
+          <input name="movie_poster" id="poster-input" type="file" accept="image/png, image/jpeg, image/webp" hidden>
+          <button type="button" id="poster-btn">Choose file...</button>
+          <span id="poster-name">No file chosen</span><br>
+
           <label>Description <textarea name="movie_desc" rows="3"></textarea></label><br>
           <button type="submit" id="submit-btn">Add movie</button>
           <button type="button" id="cancel-btn" hidden>Cancel</button>

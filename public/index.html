@@ -25,23 +25,19 @@
     </div>
 
     <div class="main">
-      <table id="movie-table" border="1">
-        <thead>
-          <tr>
-            <th>Poster</th>
-            <th>Name</th>
-            <th>Length</th>
-            <th>Age Rating</th>
-            <th>Director</th>
-            <th>Genres</th>
-          </tr>
-        </thead>
-        <tbody id="movie-rows"></tbody>
-      </table>
+      <div id="movie-list"></div>
       <p id="message" role="status"></p>
       <div id="random-movies"></div>
       <div id="random-shows"></div>
     </div>
+
+    <dialog id="movie-dialog">
+      <h2 id="dialog-title"></h2>
+      <img id="dialog-poster" alt="" width="200">
+      <dl id="dialog-info"></dl>
+      <p id="dialog-desc"></p>
+      <button type="button" id="dialog-close">Close</button>
+    </dialog>
 
     <dialog id="login">
       <div>

@@ -1,5 +1,13 @@
-const rows = document.getElementById('movie-rows');
+const list = document.getElementById('movie-list');
 const message = document.getElementById('message');
+
+// Movie dialog
+const movieDialog = document.getElementById('movie-dialog');
+const dialogTitle = document.getElementById('dialog-title');
+const dialogPoster = document.getElementById('dialog-poster');
+const dialogInfo = document.getElementById('dialog-info');
+const dialogDesc = document.getElementById('dialog-desc');
+const dialogClose = document.getElementById('dialog-close');
 
 // Dialogit ja napit
 const loginDialog = document.getElementById('login');
@@ -19,41 +27,57 @@ const registerForm = document.getElementById('register-form');
 const loginMessage = document.getElementById('login-message');
 const registerMessage = document.getElementById('register-message');
 
-// --- Elokuvien haku (alkuperäinen koodi) ---
+// --- Elokuvien haku ---
 
-function cell(text) {
-  const td = document.createElement('td');
-  td.textContent = text ?? '';
-  return td;
-}
+function renderCard(m) {
+  const card = document.createElement('button');
+  card.type = 'button';
 
-function renderRow(m) {
-  const tr = document.createElement('tr');
-
-  const posterTd = document.createElement('td');
   const img = document.createElement('img');
   img.src = m.movie_poster;
-  img.alt = m.movie_name;
-  img.width = 40;
-  posterTd.appendChild(img);
+  img.alt = '';
+  img.width = 150;
 
-  tr.append(
-    posterTd,
-    cell(m.movie_name),
-    cell(m.movie_length + ' min'),
-    cell(m.movie_age_rating),
-    cell(m.movie_director),
-    cell(m.movie_genres)
-  );
-  return tr;
+  const name = document.createElement('span');
+  name.textContent = m.movie_name;
+
+  card.append(img, document.createElement('br'), name);
+  card.addEventListener('click', () => openDialog(m));
+  return card;
 }
+
+function addInfo(label, value) {
+  const dt = document.createElement('dt');
+  dt.textContent = label;
+  const dd = document.createElement('dd');
+  dd.textContent = value;
+  dialogInfo.append(dt, dd);
+}
+
+function openDialog(m) {
+  dialogTitle.textContent = m.movie_name;
+  dialogPoster.src = m.movie_poster;
+  dialogPoster.alt = 'Poster of ' + m.movie_name;
+
+  dialogInfo.replaceChildren();
+  addInfo('Director', m.movie_director);
+  addInfo('Genres', m.movie_genres);
+  addInfo('Length', m.movie_length + ' min');
+  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating + '+' : 'Not rated');
+
+  dialogDesc.textContent = m.movie_desc || 'No description available.';
+
+  movieDialog.showModal();
+}
+
+dialogClose.addEventListener('click', () => movieDialog.close());
 
 async function loadMovies() {
   try {
     const res = await fetch('/api/movies');
     if (!res.ok) throw new Error();
     const movies = await res.json();
-    rows.replaceChildren(...movies.map(renderRow));
+    list.replaceChildren(...movies.map(renderCard));
     message.textContent = movies.length ? '' : 'No movies yet.';
   } catch {
     message.textContent = 'Could not load movies.';

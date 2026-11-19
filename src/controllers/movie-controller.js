@@ -1,4 +1,12 @@
+import fs from 'fs/promises';
+import path from 'path';
 import * as Movie from '../models/movie-model.js';
+import { UPLOAD_DIR } from '../middlewares/upload.js';
+
+async function removePosterFile(posterPath) {
+    if (!posterPath || !posterPath.startsWith('/uploads/')) return;
+    await fs.unlink(path.join(UPLOAD_DIR, path.basename(posterPath))).catch(() => {});
+}
 
 const REQUIRED = ['movie_name', 'movie_length', 'movie_director', 'movie_poster', 'movie_genres'];
 
@@ -23,25 +31,42 @@ export async function removeMovie(req, res) {
     res.status(204).end();
 }
 
-export async function addMovie(req, res)  {
-    const error = validate(req.body);
-    if (error) return res.status(400).json({error})
-        const id = await Movie.createMovie(req.body);
-    res.status(201).json({ movie_id: id });
-}
-
-export async function editMovie(req, res) {
-    const existing = await Movie.getMovieById(req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Movie not found' });
-
-    const data = { ...existing, ...req.body };
-
+export async function addMovie(req, res) {
+    const data = { ...req.body };
+    if (req.file) data.movie_poster = `/uploads/${req.file.filename}`;
     if (data.movie_desc === '') data.movie_desc = null;
     if (data.movie_age_rating === '') data.movie_age_rating = null;
 
     const error = validate(data);
-    if (error) return res.status(400).json({ error });
+    if (error) {
+        await removePosterFile(data.movie_poster);
+        return res.status(400).json({ error });
+    }
+
+    const id = await Movie.createMovie(data);
+    res.status(201).json({ movie_id: id });
+}
+
+
+export async function editMovie(req, res) {
+    const existing = await Movie.getMovieById(req.params.id);
+    if (!existing) {
+        if (req.file) await removePosterFile(`/uploads/${req.file.filename}`);
+        return res.status(404).json({ error: 'Movie not found' });
+    }
+
+    const data = { ...existing, ...req.body };
+    if (req.file) data.movie_poster = `/uploads/${req.file.filename}`;
+    if (data.movie_desc === '') data.movie_desc = null;
+    if (data.movie_age_rating === '') data.movie_age_rating = null;
+
+    const error = validate(data);
+    if (error) {
+        if (req.file) await removePosterFile(data.movie_poster);
+        return res.status(400).json({ error });
+    }
 
     await Movie.updateMovie(req.params.id, data);
+    if (req.file) await removePosterFile(existing.movie_poster);
     res.status(204).end();
 }

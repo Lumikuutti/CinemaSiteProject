@@ -5,6 +5,9 @@ const message = document.getElementById('message');
 const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
 const cancelBtn = document.getElementById('cancel-btn');
+const posterInput = document.getElementById('poster-input');
+const posterBtn = document.getElementById('poster-btn');
+const posterName = document.getElementById('poster-name');
 
 let editingId = null;
 
@@ -78,21 +81,35 @@ async function deleteMovie(m) {
   }
 }
 
+// --- Poster file picker ---
+
+posterBtn.addEventListener('click', () => posterInput.click());
+
+posterInput.addEventListener('change', () => {
+  const file = posterInput.files[0];
+  posterName.textContent = file ? file.name : (editingId !== null ? 'Keeping current poster' : 'No file chosen');
+});
+
+// --- Form state ---
+
 function startEdit(m) {
   editingId = m.movie_id;
-  for (const name of ['movie_name', 'movie_length', 'movie_director', 'movie_genres', 'movie_age_rating', 'movie_poster', 'movie_desc']) {
+  for (const name of ['movie_name', 'movie_length', 'movie_director', 'movie_genres', 'movie_age_rating', 'movie_desc']) {
     form.elements[name].value = m[name] ?? '';
   }
+  posterInput.value = '';
+  posterName.textContent = 'Keeping current poster';
   formTitle.textContent = 'Edit movie';
   submitBtn.textContent = 'Save changes';
   cancelBtn.hidden = false;
-  show('');
+  show('Choose a new poster only if you want to replace the current one.');
   form.scrollIntoView({ behavior: 'smooth' });
 }
 
 function resetForm() {
   editingId = null;
   form.reset();
+  posterName.textContent = 'No file chosen';
   formTitle.textContent = 'Add a movie';
   submitBtn.textContent = 'Add movie';
   cancelBtn.hidden = true;
@@ -105,18 +122,17 @@ cancelBtn.addEventListener('click', () => {
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const data = Object.fromEntries(new FormData(form));
   const editing = editingId !== null;
 
-  if (!editing) {
-    if (data.movie_age_rating === '') delete data.movie_age_rating;
-    if (data.movie_desc === '') delete data.movie_desc;
+  // A hidden file input can't use "required", so check here
+  if (!editing && posterInput.files.length === 0) {
+    show('Please choose a poster image.');
+    return;
   }
 
   const res = await fetch(editing ? API + '/' + editingId : API, {
     method: editing ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+    body: new FormData(form)   // no Content-Type header: the browser sets it
   });
 
   if (res.ok) {
