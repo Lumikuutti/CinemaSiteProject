@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Showing Now</title>
   </head>
   <body>
     <div id="header">
@@ -21,16 +21,21 @@
     </div>
     <div class="main">
       <div id="search">
-        <!--Insert search bar stuff-->
+        <label>
+          Movie
+          <select id="movie-filter">
+            <option value="">All Movies</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input type="date" id="date-filter" />
+        </label>
+        <button type="button" id="all-dates">All Upcoming</button>
+        <div id="venue-filters"></div>
       </div>
       <div id="showings-list">
-        <div id="weekly-or-today">
-          <button id="today">Today</button>
-          <button id="weekly">This Week</button>
-        </div>
-        <div id="showings">
-          <!--Insert movie tables-->
-        </div>
+        <div id="showings"></div>
       </div>
     </div>
     <dialog id="login"></dialog>
@@ -38,5 +43,6 @@
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/showings.js"></script>
   </body>
 </html>
