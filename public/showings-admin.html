@@ -3,34 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Manage showings</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
         <!--Insert logo-->
-        <a href="home-admin.html">Home</a>
-        <a href="movies-admin.html">Movies</a>
-        <a href="showings-admin.html">Showing Now</a>
-        <a href="users-admin.html">Users</a>
-        <!--Insert button etc for login/register that shows username and prof pic if logged in-->
-      </div>
-      <div id="banner">
-        <!--Insert hero banner img-->
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="showings.html">Showing Now</a>
+        <a href="user.html">Profile</a>
       </div>
     </div>
     <div class="main">
-      <div id="showings-list">
-        <div id="showings">
-          <!--Insert showing table with admin options-->
-        </div>
-      </div>
+      <h1>Showings</h1>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Movie</th>
+            <th>Venue</th>
+            <th>Screen</th>
+            <th>Date & Time</th>
+            <th>Tickets Left</th>
+            <th>Price (€)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="showing-rows"></tbody>
+      </table>
+
+      <h2 id="form-title">Add a showing</h2>
+      <form id="add-form">
+        <label>
+          Movie
+          <select name="movie_id" id="movie-select" required></select>
+        </label><br />
+        <label>
+          Venue
+          <select id="venue-select" required></select>
+        </label><br />
+        <label>
+          Screen
+          <select name="showing_screen_id" id="screen-select" required></select>
+        </label><br />
+        <label>
+          Date & Time
+          <input name="showing_date" type="datetime-local" required />
+        </label><br />
+        <label>
+          Ticket price
+          <input name="movie_ticket_price" type="number" min="0" required />
+        </label><br />
+        <label id="max-tickets-label" hidden>
+          Max tickets
+          <input name="showing_max_tickets" type="number" min="0" />
+        </label><br />
+        <button type="submit" id="submit-btn">Add showing</button>
+        <button type="button" id="cancel-btn" hidden>Cancel</button>
+      </form>
+      <p id="message" role="status"></p>
     </div>
-    <dialog id="login"></dialog>
-    <dialog id="register"></dialog>
-    <dialog id="showing"></dialog>
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/showings-admin.js"></script>
   </body>
 </html>

@@ -1,0 +1,68 @@
+import * as Showing from '../models/showing-model.js';
+
+const REQUIRED = ['showing_screen_id', 'showing_date', 'movie_id', 'movie_ticket_price'];
+
+function validate(body) {
+  const missing = REQUIRED.filter((f) => body[f] === undefined || body[f] === '');
+  return missing.length ? `Missing fields: ${missing.join(', ')}` : null;
+}
+
+export async function getScreens(req, res) {
+  res.json(await Showing.getAllScreens());
+}
+
+export async function getShowings(req, res) {
+  res.json(await Showing.getAllShowings());
+}
+
+export async function getShowing(req, res) {
+  const showing = await Showing.getShowingById(req.params.id);
+  if (!showing) return res.status(404).json({ error: 'Showing not found' });
+  res.json(showing);
+}
+
+export async function addShowing(req, res) {
+  const error = validate(req.body);
+  if (error) return res.status(400).json({ error });
+
+  try {
+    const id = await Showing.createShowing(req.body);
+    if (!id) return res.status(400).json({ error: 'Screen is not available' });
+
+    const createdShowing = await Showing.getShowingById(id);
+    res.status(201).json(createdShowing);
+  } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({ error: 'Screen or movie is not available' });
+    }
+    res.status(500).json({ error: 'Database error' });
+  }
+}
+
+export async function updateShowing(req, res) {
+  const existing = await Showing.getShowingById(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Showing not found' });
+
+  const data = { ...existing, ...req.body };
+  const error = validate(data);
+  if (error) return res.status(400).json({ error });
+
+  try {
+    const ok = await Showing.updateShowing(req.params.id, data);
+    if (ok === null) return res.status(400).json({ error: 'Screen is not available' });
+
+    const updatedShowing = await Showing.getShowingById(req.params.id);
+    res.json(updatedShowing);
+  } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({ error: 'Screen or movie is not available' });
+    }
+    res.status(500).json({ error: 'Database error' });
+  }
+}
+
+export async function deleteShowing(req, res) {
+  const ok = await Showing.deleteShowing(req.params.id);
+  if (!ok) return res.status(404).json({ error: 'Showing not found' });
+  res.status(204).end();
+}
