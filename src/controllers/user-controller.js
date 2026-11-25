@@ -1,4 +1,13 @@
 import * as User from '../models/user-model.js';
+import jwt from 'jsonwebtoken';
+
+function makeToken(user) {
+  return jwt.sign(
+    { user_id: user.user_id, user_role: user.user_role },
+    process.env.JWT_SECRET,
+    { expiresIn: '2h' }
+  );
+}
 
 const REQUIRED = ['username', 'password', 'email'];
 
@@ -79,5 +88,5 @@ export async function loginUser(req, res) {
   }
 
   const { password: _, ...safeUser } = user;
-  res.json(safeUser);
+  res.json({ ...safeUser, token: makeToken(user) });
 }
