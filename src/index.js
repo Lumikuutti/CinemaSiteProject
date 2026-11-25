@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import movieRouter from './routes/movie-router.js';
+import userRouter from './routes/user-router.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,6 +11,7 @@ app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 
 app.use('/api/movies', movieRouter);
+app.use('/api/users', userRouter);
 
 app.use((err, req, res, next) => {
   console.error(err);
