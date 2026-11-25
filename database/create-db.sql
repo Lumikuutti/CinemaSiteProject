@@ -44,6 +44,7 @@ CREATE TABLE Showings (
     showings_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     showing_screen_id INT NOT NULL,
     showing_date DATETIME NOT NULL,
+    showing_available_tickets INT,
     showing_max_tickets INT NOT NULL,
     movie_id INT NOT NULL,
     movie_ticket_price INT NOT NULL,

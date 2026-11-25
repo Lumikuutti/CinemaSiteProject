@@ -40,6 +40,13 @@ body {
     flex: 4;
     height: 100%;
 }
+
+.login-logout {
+    display: flex;
+    justify-content: flex-end;
+    flex: 5;
+    height: 100%;
+}
 #nav a {
     text-decoration: none;
 }
@@ -49,7 +56,6 @@ body {
 }
 
 #user {
-    flex: 5;
     display: flex;
     justify-content: flex-end;
     
