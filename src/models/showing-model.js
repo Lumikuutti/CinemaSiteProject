@@ -42,28 +42,30 @@ export async function createShowing(s) {
   );
   if (!screens[0]) return null;
 
-  const maxTickets = s.showing_max_tickets ?? screens[0].seats_max;
+  const maxTickets = screens[0].seats_max;
 
   const [result] = await pool.query(
-    `INSERT INTO Showings (showing_screen_id, showing_date, showing_max_tickets, movie_id, movie_ticket_price)
-     VALUES (?, ?, ?, ?, ?)`,
-    [s.showing_screen_id, s.showing_date, maxTickets, s.movie_id, s.movie_ticket_price]
+    `INSERT INTO Showings (showing_screen_id, showing_date, showing_max_tickets, showing_available_tickets, movie_id, movie_ticket_price)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [s.showing_screen_id, s.showing_date, maxTickets, maxTickets, s.movie_id, s.movie_ticket_price]
   );
   return result.insertId;
 }
 
 export async function updateShowing(id, s) {
   const [screens] = await pool.query(
-    'SELECT showing_screen_id FROM Showing_Screens WHERE showing_screen_id = ?',
+    'SELECT seats_max FROM Showing_Screens WHERE showing_screen_id = ?',
     [s.showing_screen_id]
   );
   if (!screens[0]) return null;
 
+  const maxTickets = screens[0].seats_max;
+
   const [result] = await pool.query(
     `UPDATE Showings
-     SET showing_screen_id = ?, showing_date = ?, showing_max_tickets = ?, movie_id = ?, movie_ticket_price = ?
+     SET showing_screen_id = ?, showing_date = ?, showing_max_tickets = ?, showing_available_tickets = ?, movie_id = ?, movie_ticket_price = ?
      WHERE showings_id = ?`,
-    [s.showing_screen_id, s.showing_date, s.showing_max_tickets, s.movie_id, s.movie_ticket_price, id]
+    [s.showing_screen_id, s.showing_date, maxTickets, maxTickets, s.movie_id, s.movie_ticket_price, id]
   );
   return result.affectedRows > 0;
 }

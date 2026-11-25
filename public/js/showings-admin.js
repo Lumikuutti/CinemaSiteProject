@@ -7,7 +7,6 @@ const form = document.getElementById('add-form');
 const movieSelect = document.getElementById('movie-select');
 const venueSelect = document.getElementById('venue-select');
 const screenSelect = document.getElementById('screen-select');
-const maxTicketsLabel = document.getElementById('max-tickets-label');
 const message = document.getElementById('message');
 const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
@@ -35,7 +34,10 @@ function formatDateForInput(dateStr) {
 
 function formatDateForDisplay(dateStr) {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleString();
+  return new Date(dateStr).toLocaleString('fi-FI', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 }
 
 function renderRow(s) {
@@ -55,13 +57,15 @@ function renderRow(s) {
 
   actionTd.append(edit, ' ', del);
 
+  const ticketsLeft = s.showing_available_tickets ?? s.showing_max_tickets;
+
   tr.append(
     cell(s.showings_id),
     cell(s.movie_name),
     cell(s.venue_name),
     cell(s.screen_name),
     cell(formatDateForDisplay(s.showing_date)),
-    cell(`${s.showing_max_tickets} / ${s.seats_max}`),
+    cell(`${ticketsLeft} / ${s.seats_max}`),
     cell(s.movie_ticket_price),
     actionTd
   );
@@ -166,9 +170,7 @@ function startEdit(s) {
   updateScreenOptions(s.venue_id, s.showing_screen_id);
   form.elements.showing_date.value = formatDateForInput(s.showing_date);
   form.elements.movie_ticket_price.value = s.movie_ticket_price ?? '';
-  form.elements.showing_max_tickets.value = s.showing_max_tickets ?? '';
 
-  maxTicketsLabel.hidden = false;
   formTitle.textContent = 'Edit showing';
   submitBtn.textContent = 'Save changes';
   cancelBtn.hidden = false;
@@ -183,7 +185,6 @@ function resetForm() {
     venueSelect.selectedIndex = 0;
     updateScreenOptions(venueSelect.value);
   }
-  maxTicketsLabel.hidden = true;
   formTitle.textContent = 'Add a showing';
   submitBtn.textContent = 'Add showing';
   cancelBtn.hidden = true;
@@ -201,9 +202,6 @@ form.addEventListener('submit', async (e) => {
 
   if (data.showing_date) {
     data.showing_date = data.showing_date.replace('T', ' ') + ':00';
-  }
-  if (!editing) {
-    delete data.showing_max_tickets;
   }
 
   const res = await fetch(editing ? API + '/' + editingId : API, {
