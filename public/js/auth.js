@@ -9,6 +9,7 @@ const closeLoginBtn = document.getElementById('close-login');
 const closeRegisterBtn = document.getElementById('close-register');
 const logoutBtn = document.getElementById('logout-btn');
 
+const nav = document.getElementById('nav');
 const navUsername = document.getElementById('nav-username');
 const profileLink = document.getElementById('profile-link');
 
@@ -46,6 +47,50 @@ function isAdmin() {
   return Boolean(user && user.user_role === 'admin' && user.token);
 }
 
+function renderAdminMenu() {
+  if (!nav) return;
+
+  const existing = document.getElementById('admin-tools-menu'); // admin-tools-menu näkyy vain, jos käyttäjä on kirjautunut sisään admin-tilillä
+  if (!isAdmin()) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  if (existing) return;
+
+  const details = document.createElement('details');
+  details.id = 'admin-tools-menu';
+
+  const summary = document.createElement('summary');
+  summary.textContent = 'Admin Tools';
+
+  const list = document.createElement('ul');
+  const adminLinks = [
+    { href: 'home-admin.html', label: 'Admin Home' },
+    { href: 'movies-admin.html', label: 'Manage Movies' },
+    { href: 'showings-admin.html', label: 'Manage Showings' },
+    { href: 'users-admin.html', label: 'Manage Users' },
+    { href: 'orders-admin.html', label: 'Manage Orders' },
+  ];
+
+  for (const item of adminLinks) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = item.href;
+    a.textContent = item.label;
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+
+  details.append(summary, list);
+
+  if (loginOpenBtn) {
+    nav.insertBefore(details, loginOpenBtn);
+  } else {
+    nav.appendChild(details);
+  }
+}
+
 function updateAuthUI() {
   const user = getLoggedInUser();
   const isAdminPage = window.location.pathname.includes('-admin');
@@ -71,6 +116,8 @@ function updateAuthUI() {
       navUsername.textContent = '';
     }
   }
+
+  renderAdminMenu();
 
   if (isAdminPage) {
     const allowed = isAdmin();
