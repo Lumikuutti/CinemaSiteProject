@@ -42,7 +42,6 @@ function formatDateForDisplay(dateStr) {
 
 function renderRow(s) {
   const tr = document.createElement('tr');
-
   const actionTd = document.createElement('td');
 
   const edit = document.createElement('button');
@@ -153,13 +152,17 @@ async function loadShowings() {
 
 async function deleteShowing(s) {
   if (!confirm(`Delete showing for "${s.movie_name}"?`)) return;
-  const res = await fetch(API + '/' + s.showings_id, { method: 'DELETE' });
+  const res = await fetch(API + '/' + s.showings_id, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
   if (res.ok) {
     if (editingId === s.showings_id) resetForm();
     show('Showing deleted.');
     loadShowings();
   } else {
-    show('Could not delete the showing.');
+    const err = await res.json().catch(() => ({}));
+    show(err.error || 'Could not delete the showing.');
   }
 }
 
@@ -206,7 +209,7 @@ form.addEventListener('submit', async (e) => {
 
   const res = await fetch(editing ? API + '/' + editingId : API, {
     method: editing ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
   });
 

@@ -16,6 +16,18 @@ function validate(body) {
   return missing.length ? `Missing fields: ${missing.join(', ')}` : null;
 }
 
+function isCallerAdmin(req) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return false;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    return payload.user_role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
 export async function getUsers(req, res) {
   res.json(await User.getAllUsers());
 }
@@ -30,10 +42,13 @@ export async function addUser(req, res) {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
 
+  // Estetään admin-roolin asettaminen käyttäjälle, ellei pyynnön lähettäjä ole itse admin
+  const role = req.body.user_role === 'admin' && isCallerAdmin(req) ? 'admin' : 'user';
+
   try {
-    const id = await User.createUser(req.body);
+    const id = await User.createUser({ ...req.body, user_role: role });
     const createdUser = await User.getUserById(id);
-    res.status(201).json(createdUser);
+    res.status(201).json({ ...createdUser, token: makeToken(createdUser) });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'Username or email already exists' });
@@ -48,8 +63,14 @@ export async function updateUser(req, res) {
     return res.status(400).json({ error: 'Missing fields: username, email' });
   }
 
+  // Estetään tavallista käyttäjää ylentämästä itseään adminiksi
+  const safeBody = { ...req.body };
+  if (req.user.user_role !== 'admin') {
+    safeBody.user_role = 'user';
+  }
+
   try {
-    const ok = await User.updateUser(req.params.id, req.body);
+    const ok = await User.updateUser(req.params.id, safeBody);
     if (!ok) return res.status(404).json({ error: 'User not found' });
 
     const updatedUser = await User.getUserById(req.params.id);
@@ -68,7 +89,6 @@ export async function deleteUser(req, res) {
     if (!ok) return res.status(404).json({ error: 'User not found' });
     res.status(204).end();
   } catch (err) {
-    // Jos käyttäjällä on tilauksia Orders-taulussa, FK estää poiston
     if (err.code === 'ER_ROW_IS_REFERENCED_2') {
       return res.status(409).json({ error: 'Cannot delete user with existing orders' });
     }

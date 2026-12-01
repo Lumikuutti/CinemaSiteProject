@@ -3,25 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Home</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
-        <!--Insert logo-->
         <a href="index.html">Home</a>
         <a href="movies.html">Movies</a>
-        <a href="showings.html">Showing Now</a>
-        <a href="user.html" id="profile-link" hidden>Profile</a>
+        <a href="showings.html">Showings</a>
+        <a href="orders.html">Orders</a>
+        <a href="users.html" id="profile-link" hidden>Profile</a>
 
         <button id="login-open-btn" type="button">Login</button>
         <button id="register-open-btn" type="button">Register</button>
         <span id="nav-username" hidden></span>
         <button id="logout-btn" type="button" hidden>Logout</button>
       </div>
-      <div id="banner">
-        <!--Insert hero banner img-->
-      </div>
+      <div id="banner"></div>
     </div>
 
     <div class="main">
@@ -33,7 +31,7 @@
 
     <dialog id="movie-dialog">
       <h2 id="dialog-title"></h2>
-      <img id="dialog-poster" alt="" width="200">
+      <img id="dialog-poster" alt="" width="200" />
       <dl id="dialog-info"></dl>
       <p id="dialog-desc"></p>
       <button type="button" id="dialog-close">Close</button>
@@ -132,9 +130,8 @@
       </form>
     </dialog>
 
-    <footer>
-      <!--Insert footer stuff-->
-    </footer>
+    <footer></footer>
+    <script src="js/auth.js"></script>
     <script src="js/index.js"></script>
   </body>
 </html>

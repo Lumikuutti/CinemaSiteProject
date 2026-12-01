@@ -71,26 +71,30 @@ async function loadMovies() {
 
 async function deleteMovie(m) {
   if (!confirm('Delete "' + m.movie_name + '"?')) return;
-  const res = await fetch(API + '/' + m.movie_id, { method: 'DELETE' });
+  const res = await fetch(API + '/' + m.movie_id, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
   if (res.ok) {
     if (editingId === m.movie_id) resetForm();
     show('Deleted "' + m.movie_name + '".');
     loadMovies();
   } else {
-    show('Could not delete the movie.');
+    const err = await res.json().catch(() => ({}));
+    show(err.error || 'Could not delete the movie.');
   }
 }
-
-// --- Poster file picker ---
 
 posterBtn.addEventListener('click', () => posterInput.click());
 
 posterInput.addEventListener('change', () => {
   const file = posterInput.files[0];
-  posterName.textContent = file ? file.name : (editingId !== null ? 'Keeping current poster' : 'No file chosen');
+  posterName.textContent = file
+    ? file.name
+    : editingId !== null
+      ? 'Keeping current poster'
+      : 'No file chosen';
 });
-
-// --- Form state ---
 
 function startEdit(m) {
   editingId = m.movie_id;
@@ -124,7 +128,6 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const editing = editingId !== null;
 
-  // A hidden file input can't use "required", so check here
   if (!editing && posterInput.files.length === 0) {
     show('Please choose a poster image.');
     return;
@@ -132,7 +135,8 @@ form.addEventListener('submit', async (e) => {
 
   const res = await fetch(editing ? API + '/' + editingId : API, {
     method: editing ? 'PUT' : 'POST',
-    body: new FormData(form)   // no Content-Type header: the browser sets it
+    headers: authHeaders(),
+    body: new FormData(form),
   });
 
   if (res.ok) {
