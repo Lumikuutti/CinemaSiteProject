@@ -11,7 +11,7 @@
       <div id="nav">
         <div id="logo"></div>
         <div class="links">
-          <a href="index.html">Home</a>
+          <a href="index.html" class="active-page">Home</a>
           <a href="movies.html">Movies</a>
           <a href="showings.html">Showing Now</a>
           <a href="user.html" id="profile-link" hidden>Profile</a>
@@ -46,7 +46,7 @@
     <dialog id="login">
       <div>
         <h2>Login</h2>
-        <button id="close-login" type="button" aria-label="Close">&times;</button>
+        <button class="close-btn" id="close-login" type="button" aria-label="Close">&times;</button>
       </div>
 
       <form id="login-form">
@@ -72,7 +72,7 @@
           />
         </div>
 
-        <button type="submit">Log in</button>
+        <button class="submit-btn" type="submit">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
@@ -80,10 +80,10 @@
     <dialog id="register">
       <div>
         <h2>Register</h2>
-        <button id="close-register" type="button" aria-label="Close">&times;</button>
+        <button class="close-btn" id="close-register" type="button" aria-label="Close">&times;</button>
       </div>
 
-      <form id="register-form">
+      <form class="form" id="register-form">
         <div>
           <label for="register-username">Username</label>
           <input
@@ -131,7 +131,7 @@
           />
         </div>
 
-        <button type="submit">Create account</button>
+        <button class="submit-btn" type="submit">Create account</button>
         <p id="register-message" role="status"></p>
       </form>
     </dialog>

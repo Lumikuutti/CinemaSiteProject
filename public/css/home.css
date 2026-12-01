@@ -51,6 +51,23 @@ body {
     flex: 5;
     height: 100%;
 }
+
+.login-logout button {
+    margin: 0.3em;
+}
+
+.close-btn {
+    position: absolute;
+    top: 0.3em;
+    right: 0.3em;
+}
+
+.submit-btn {
+    position: absolute;
+    bottom: 0.3em;
+    left: 0.3em;
+}
+
 #nav a {
     text-decoration: none;
 }
@@ -92,6 +109,11 @@ body {
 #random-shows {
     display: flex;
     background-color: antiquewhite;
+}
+
+.active-page {
+    background-color: blueviolet;
+    padding: 0.739em;
 }
 
 footer {
