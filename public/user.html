@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Profile</title>
   </head>
   <body>
     <div id="header">
@@ -20,12 +20,37 @@
       </div>
     </div>
     <div class="main">
-      <!--Insert user profile stuff stuff-->
+      <h1>Profile</h1>
+      <p id="message" role="status"></p>
+
+      <div id="profile" hidden>
+        <p>Username: <span id="profile-username"></span></p>
+        <p>Email: <span id="profile-email"></span></p>
+
+        <h2>My orders</h2>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Movie</th>
+              <th>Showing</th>
+              <th>Venue</th>
+              <th>Price</th>
+              <th>Ordered</th>
+            </tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+        <p id="orders-empty" hidden>
+          You have no orders yet. <a href="showings.html">Browse showings</a>.
+        </p>
+      </div>
     </div>
     <dialog id="login"></dialog>
     <dialog id="register"></dialog>
     <footer>
       <!--Insert footer stuff-->
     </footer>
+    <script src="js/user.js"></script>
   </body>
 </html>

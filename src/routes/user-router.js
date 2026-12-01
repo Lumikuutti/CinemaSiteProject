@@ -7,8 +7,8 @@ const router = Router();
 router.post('/login', loginUser);
 router.post('/', addUser);
 router.get('/', requireAdmin, getUsers);
-router.get('/:id', requireAuth, requireSelfOrAdmin,getUser);
-router.put('/:id', requireAuth, requireSelfOrAdmin, updateUser); 
-router.delete('/:id', requireAdmin, deleteUser);              
+router.get('/:id', requireAuth, requireSelfOrAdmin, getUser);
+router.put('/:id', requireAuth, requireSelfOrAdmin, updateUser);
+router.delete('/:id', requireAdmin, deleteUser);
 
 export default router;

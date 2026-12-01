@@ -107,7 +107,7 @@ function renderShowings() {
 
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  for (const title of ['Time', 'Movie', 'Venue', 'Screen', 'Tickets Left', 'Price (€)']) {
+  for (const title of ['Time', 'Movie', 'Venue', 'Screen', 'Tickets Left', 'Price (€)', '']) {
     const th = document.createElement('th');
     th.textContent = title;
     headRow.append(th);
@@ -117,13 +117,14 @@ function renderShowings() {
   const tbody = document.createElement('tbody');
   for (const s of filtered) {
     const tr = document.createElement('tr');
+    const ticketsLeft = Math.max(0, s.showing_max_tickets - (s.tickets_sold ?? 0));
 
     const cells = [
       formatTime(s.showing_date),
       s.movie_name,
       s.venue_name,
       s.screen_name,
-      s.showing_max_tickets,
+      ticketsLeft,
       s.movie_ticket_price,
     ];
 
@@ -132,6 +133,17 @@ function renderShowings() {
       td.textContent = val;
       tr.append(td);
     }
+
+    const orderTd = document.createElement('td');
+    if (ticketsLeft > 0) {
+      const link = document.createElement('a');
+      link.href = `order.html?showing=${s.showings_id}`;
+      link.textContent = 'Order';
+      orderTd.append(link);
+    } else {
+      orderTd.textContent = 'Sold out';
+    }
+    tr.append(orderTd);
 
     tbody.append(tr);
   }

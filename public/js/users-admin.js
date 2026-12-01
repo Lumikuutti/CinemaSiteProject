@@ -40,6 +40,14 @@ function getLoggedInUser() {
   return saved ? JSON.parse(saved) : null;
 }
 
+// fetch() that adds the login token (the server requires "Authorization: Bearer <token>")
+function authFetch(url, options = {}) {
+  const user = getLoggedInUser();
+  const headers = { ...(options.headers || {}) };
+  if (user && user.token) headers.Authorization = `Bearer ${user.token}`;
+  return fetch(url, { ...options, headers });
+}
+
 // --- Käyttäjätaulukko ja CRUD-toiminnot ---
 
 function renderRow(u) {
@@ -75,11 +83,16 @@ function renderRow(u) {
 
 async function loadUsers() {
   try {
-    const res = await fetch(API);
+    const res = await authFetch(API);
+    if (res.status === 401 || res.status === 403) {
+      rows.replaceChildren();
+      show('Admins only. Log in with an admin account to manage users.');
+      return;
+    }
     if (!res.ok) throw new Error();
     const users = await res.json();
     rows.replaceChildren(...users.map(renderRow));
-    if (users.length === 0) show('No users yet. Add the first one below.');
+    show(users.length === 0 ? 'No users yet. Add the first one below.' : '');
   } catch {
     show('Could not load users. Check that the server is running.');
   }
@@ -88,7 +101,7 @@ async function loadUsers() {
 async function deleteUser(u) {
   if (!confirm(`Delete user "${u.username}"?`)) return;
 
-  const res = await fetch(`${API}/${u.user_id}`, { method: 'DELETE' });
+  const res = await authFetch(`${API}/${u.user_id}`, { method: 'DELETE' });
   if (res.ok) {
     if (editingId === u.user_id) resetForm();
 
@@ -149,7 +162,7 @@ form.addEventListener('submit', async (e) => {
     delete data.password;
   }
 
-  const res = await fetch(editing ? `${API}/${editingId}` : API, {
+  const res = await authFetch(editing ? `${API}/${editingId}` : API, {
     method: editing ? 'PUT' : 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -158,10 +171,11 @@ form.addEventListener('submit', async (e) => {
   if (res.ok) {
     const savedUser = await res.json();
 
-    // Päivitetään myös localStorage, jos muokattiin kirjautunutta käyttäjää
+    // Päivitetään myös localStorage, jos muokattiin kirjautunutta käyttäjää.
+    // Säilytetään token, koska palvelin ei palauta sitä muokkauksen yhteydessä.
     const current = getLoggedInUser();
     if (editing && current && current.user_id === savedUser.user_id) {
-      localStorage.setItem('user', JSON.stringify(savedUser));
+      localStorage.setItem('user', JSON.stringify({ ...current, ...savedUser }));
       updateAuthUI();
     }
 
@@ -215,6 +229,20 @@ closeRegisterBtn.addEventListener('click', () => registerDialog.close());
   });
 });
 
+// Kirjautuu palvelimelle ja tallentaa käyttäjän + tokenin. Palauttaa virheviestin tai null.
+async function loginRequest(username, password) {
+  const res = await fetch(`${API}/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return data.error || 'Login failed.';
+
+  localStorage.setItem('user', JSON.stringify(data));
+  return null;
+}
+
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   loginMessage.textContent = 'Logging in...';
@@ -223,24 +251,17 @@ loginForm.addEventListener('submit', async (event) => {
   const password = document.getElementById('login-password').value;
 
   try {
-    const res = await fetch(`${API}/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      loginMessage.textContent = data.error || 'Login failed.';
+    const error = await loginRequest(username, password);
+    if (error) {
+      loginMessage.textContent = error;
       return;
     }
 
-    localStorage.setItem('user', JSON.stringify(data));
     loginForm.reset();
     loginMessage.textContent = '';
     updateAuthUI();
     loginDialog.close();
+    loadUsers();
   } catch {
     loginMessage.textContent = 'Network error. Please try again.';
   }
@@ -273,14 +294,20 @@ registerForm.addEventListener('submit', async (event) => {
       }),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
       registerMessage.textContent = data.error || 'Registration failed.';
       return;
     }
 
-    localStorage.setItem('user', JSON.stringify(data));
+    // Rekisteröinti ei palauta tokenia, joten kirjaudutaan heti sisään samoilla tunnuksilla
+    const loginError = await loginRequest(username, password);
+    if (loginError) {
+      registerMessage.textContent = `Account created, but automatic login failed: ${loginError}`;
+      return;
+    }
+
     registerForm.reset();
     registerMessage.textContent = '';
     updateAuthUI();
@@ -294,6 +321,7 @@ registerForm.addEventListener('submit', async (event) => {
 logoutBtn.addEventListener('click', () => {
   localStorage.removeItem('user');
   updateAuthUI();
+  loadUsers();
 });
 
 updateAuthUI();

@@ -1,5 +1,8 @@
 import pool from '../utils/database.js';
 
+// Number of orders (= tickets) already placed for the showing
+const TICKETS_SOLD = `(SELECT COUNT(*) FROM Orders o WHERE o.showings_id = s.showings_id) AS tickets_sold`;
+
 export async function getAllScreens() {
   const [rows] = await pool.query(
     `SELECT sc.showing_screen_id, sc.name AS screen_name, sc.seats_max, v.venue_id, v.name AS venue_name, v.city
@@ -12,7 +15,7 @@ export async function getAllScreens() {
 
 export async function getAllShowings() {
   const [rows] = await pool.query(
-    `SELECT s.*, m.movie_name, sc.name AS screen_name, sc.seats_max, v.venue_id, v.name AS venue_name, v.city
+    `SELECT s.*, ${TICKETS_SOLD}, m.movie_name, sc.name AS screen_name, sc.seats_max, v.venue_id, v.name AS venue_name, v.city
      FROM Showings s
      JOIN Movies m ON s.movie_id = m.movie_id
      JOIN Showing_Screens sc ON s.showing_screen_id = sc.showing_screen_id
@@ -24,7 +27,7 @@ export async function getAllShowings() {
 
 export async function getShowingById(id) {
   const [rows] = await pool.query(
-    `SELECT s.*, m.movie_name, sc.name AS screen_name, sc.seats_max, v.venue_id, v.name AS venue_name, v.city
+    `SELECT s.*, ${TICKETS_SOLD}, m.movie_name, sc.name AS screen_name, sc.seats_max, v.venue_id, v.name AS venue_name, v.city
      FROM Showings s
      JOIN Movies m ON s.movie_id = m.movie_id
      JOIN Showing_Screens sc ON s.showing_screen_id = sc.showing_screen_id
