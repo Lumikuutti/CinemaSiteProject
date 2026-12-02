@@ -224,8 +224,9 @@ if (registerForm) {
       return;
     }
 
-    if (!email.toLowerCase().endsWith('@metropolia.fi')) {
-      registerMessage.textContent = 'Email must end with @metropolia.fi.';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
+    if (!emailRegex.test(email)) {
+      registerMessage.textContent = 'Email must contain @ and end with .fi or .com.';
       return;
     }
 

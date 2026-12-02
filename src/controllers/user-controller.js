@@ -1,5 +1,13 @@
+import fs from 'fs/promises';
+import path from 'path';
 import * as User from '../models/user-model.js';
+import { UPLOAD_DIR } from '../middlewares/upload.js';
 import jwt from 'jsonwebtoken';
+
+async function removeAvatarFile(avatarPath) {
+  if (!avatarPath || !avatarPath.startsWith('/uploads/')) return;
+  await fs.unlink(path.join(UPLOAD_DIR, path.basename(avatarPath))).catch(() => {});
+}
 
 function makeToken(user) {
   return jwt.sign(
@@ -19,8 +27,9 @@ function validateUserFields({ username, email, password }, requirePassword = tru
     return 'Username must be 3–50 characters long.';
   }
 
-  if (!trimmedEmail.toLowerCase().endsWith('@metropolia.fi')) {
-    return 'Email must end with @metropolia.fi.';
+  const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
+  if (!emailRegex.test(trimmedEmail)) {
+    return 'Email must contain @ and end with .fi or .com.';
   }
 
   if (requirePassword || (password !== undefined && password !== '')) {
@@ -68,7 +77,6 @@ export async function addUser(req, res) {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
 
-  // Estetään admin-roolin asettaminen käyttäjälle, ellei pyynnön lähettäjä ole itse admin
   const role = req.body.user_role === 'admin' && isCallerAdmin(req) ? 'admin' : 'user';
 
   try {
@@ -89,31 +97,50 @@ export async function addUser(req, res) {
 }
 
 export async function updateUser(req, res) {
+  const existing = await User.getUserById(req.params.id);
+  if (!existing) {
+    if (req.file) await removeAvatarFile(`/uploads/${req.file.filename}`);
+    return res.status(404).json({ error: 'User not found' });
+  }
+
   const { username, email } = req.body;
   if (!username || !email) {
+    if (req.file) await removeAvatarFile(`/uploads/${req.file.filename}`);
     return res.status(400).json({ error: 'Missing fields: username, email' });
   }
 
   const fieldError = validateUserFields(req.body, false);
-  if (fieldError) return res.status(400).json({ error: fieldError });
+  if (fieldError) {
+    if (req.file) await removeAvatarFile(`/uploads/${req.file.filename}`);
+    return res.status(400).json({ error: fieldError });
+  }
 
-  // Estetään tavallista käyttäjää ylentämästä itseään adminiksi
+  const nextAvatar = req.file
+    ? `/uploads/${req.file.filename}`
+    : existing.user_avatar;
+
   const safeBody = {
+    ...existing,
     ...req.body,
     username: username.trim(),
     email: email.trim(),
+    user_avatar: nextAvatar,
   };
+
   if (req.user.user_role !== 'admin') {
-    safeBody.user_role = 'user';
+    safeBody.user_role = existing.user_role;
   }
 
   try {
-    const ok = await User.updateUser(req.params.id, safeBody);
-    if (!ok) return res.status(404).json({ error: 'User not found' });
+    await User.updateUser(req.params.id, safeBody);
+    if (req.file) {
+      await removeAvatarFile(existing.user_avatar);
+    }
 
     const updatedUser = await User.getUserById(req.params.id);
     res.json(updatedUser);
   } catch (err) {
+    if (req.file) await removeAvatarFile(nextAvatar);
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'Username or email already exists' });
     }
@@ -123,8 +150,10 @@ export async function updateUser(req, res) {
 
 export async function deleteUser(req, res) {
   try {
+    const existing = await User.getUserById(req.params.id);
     const ok = await User.deleteUser(req.params.id);
     if (!ok) return res.status(404).json({ error: 'User not found' });
+    if (existing) await removeAvatarFile(existing.user_avatar);
     res.status(204).end();
   } catch (err) {
     if (err.code === 'ER_ROW_IS_REFERENCED_2') {

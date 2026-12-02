@@ -26,7 +26,40 @@
       <p>Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
 
-    <div class="main" hidden></div>
+    <div class="main" hidden>
+      <h1>Orders</h1>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>User</th>
+            <th>Movie</th>
+            <th>Showing</th>
+            <th>Venue</th>
+            <th>Ordered</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="order-rows"></tbody>
+      </table>
+
+      <form id="edit-form" hidden>
+        <h2 id="form-title">Edit order</h2>
+        <label>
+          User
+          <select id="user-select" required></select>
+        </label><br />
+        <label>
+          Showing
+          <select id="showing-select" required></select>
+        </label><br />
+        <button type="submit">Save changes</button>
+        <button type="button" id="cancel-btn">Cancel</button>
+      </form>
+
+      <p id="message" role="status"></p>
+    </div>
 
     <dialog id="login">
       <div>
@@ -94,9 +127,9 @@
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="name@metropolia.fi"
-            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
-            title="Email must end with @metropolia.fi"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
             required
           />
         </div>
