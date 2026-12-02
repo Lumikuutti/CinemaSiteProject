@@ -1,1 +1,0 @@
-import pool from '../utils/database.js';

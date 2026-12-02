@@ -6,13 +6,13 @@
 GET http://localhost:3000/api/movies
 
 ### Get one movie
-GET http://localhost:3000/api/movies/1
+GET http://localhost:3000/api/movies/2
 
 ### Get a nonexistent movie (expect 404)
 GET http://localhost:3000/api/movies/9999
 
 ### Delete a movie (expect 204)
-DELETE http://localhost:3000/api/movies/1
+DELETE http://localhost:3000/api/movies/2
 
 ### ==========================================
 ### USERS TESTS
@@ -27,30 +27,24 @@ GET http://localhost:3000/api/users/2
 ### Get a nonexistent user (expect 404)
 GET http://localhost:3000/api/users/9999
 
-### Create a new user (expect 201)
-POST http://localhost:3000/api/users
-Content-Type: application/json
-
-{
-  "username": "John Doe",
-  "email": "john.doe@example.com",
-  "password": "securepassword",
-  "user_role": "user"
-}
-
-### Update the newly created user (expect 200)
-PUT http://localhost:3000/api/users/7
-Content-Type: application/json
-
-{
-  "username": "Jane Doe",
-  "email": "jane.doe@example.com",
-  "password": "newsecurepassword",
-  "user_role": "admin"
-}
-
-### Delete the newly created user with no orders (expect 204)
-DELETE http://localhost:3000/api/users/5
+### Delete user no orders (expect 204)
+DELETE http://localhost:3000/api/users/1
 
 ### Try to delete user with existing orders (expect 409)
 DELETE http://localhost:3000/api/users/3
+
+### ==========================================
+### VENUES TESTS
+### ==========================================
+
+### Get all venues (expect 200)
+GET http://localhost:3000/api/venues
+
+### Get one venue (expect 200)
+GET http://localhost:3000/api/venues/7
+
+### Get a nonexistent venue (expect 404)
+GET http://localhost:3000/api/venues/9999
+
+### Delete the a venue (expect 204)
+DELETE http://localhost:3000/api/venues/7

@@ -1,10 +1,57 @@
 import * as User from '../models/user-model.js';
+import jwt from 'jsonwebtoken';
+
+function makeToken(user) {
+  return jwt.sign(
+    { user_id: user.user_id, user_role: user.user_role },
+    process.env.JWT_SECRET,
+    { expiresIn: '2h' }
+  );
+}
 
 const REQUIRED = ['username', 'password', 'email'];
 
+function validateUserFields({ username, email, password }, requirePassword = true) {
+  const trimmedUsername = String(username ?? '').trim();
+  const trimmedEmail = String(email ?? '').trim();
+
+  if (trimmedUsername.length < 3 || trimmedUsername.length > 50) {
+    return 'Username must be 3–50 characters long.';
+  }
+
+  if (!trimmedEmail.toLowerCase().endsWith('@metropolia.fi')) {
+    return 'Email must end with @metropolia.fi.';
+  }
+
+  if (requirePassword || (password !== undefined && password !== '')) {
+    const pwd = String(password ?? '');
+    const hasNumber = /\d/.test(pwd);
+    const hasSpecialChar = /[^A-Za-z0-9]/.test(pwd);
+
+    if (pwd.length < 8 || !hasNumber || !hasSpecialChar) {
+      return 'Password must be at least 8 characters and include a number and a special character.';
+    }
+  }
+
+  return null;
+}
+
 function validate(body) {
   const missing = REQUIRED.filter((f) => body[f] === undefined || body[f] === '');
-  return missing.length ? `Missing fields: ${missing.join(', ')}` : null;
+  if (missing.length) return `Missing fields: ${missing.join(', ')}`;
+  return validateUserFields(body, true);
+}
+
+function isCallerAdmin(req) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return false;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    return payload.user_role === 'admin';
+  } catch {
+    return false;
+  }
 }
 
 export async function getUsers(req, res) {
@@ -21,10 +68,18 @@ export async function addUser(req, res) {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
 
+  // Estetään admin-roolin asettaminen käyttäjälle, ellei pyynnön lähettäjä ole itse admin
+  const role = req.body.user_role === 'admin' && isCallerAdmin(req) ? 'admin' : 'user';
+
   try {
-    const id = await User.createUser(req.body);
+    const id = await User.createUser({
+      ...req.body,
+      username: req.body.username.trim(),
+      email: req.body.email.trim(),
+      user_role: role,
+    });
     const createdUser = await User.getUserById(id);
-    res.status(201).json(createdUser);
+    res.status(201).json({ ...createdUser, token: makeToken(createdUser) });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'Username or email already exists' });
@@ -34,13 +89,28 @@ export async function addUser(req, res) {
 }
 
 export async function updateUser(req, res) {
-  const error = validate(req.body);
-  if (error) return res.status(400).json({ error });
+  const { username, email } = req.body;
+  if (!username || !email) {
+    return res.status(400).json({ error: 'Missing fields: username, email' });
+  }
+
+  const fieldError = validateUserFields(req.body, false);
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
+  // Estetään tavallista käyttäjää ylentämästä itseään adminiksi
+  const safeBody = {
+    ...req.body,
+    username: username.trim(),
+    email: email.trim(),
+  };
+  if (req.user.user_role !== 'admin') {
+    safeBody.user_role = 'user';
+  }
 
   try {
-    const ok = await User.updateUser(req.params.id, req.body);
+    const ok = await User.updateUser(req.params.id, safeBody);
     if (!ok) return res.status(404).json({ error: 'User not found' });
-    
+
     const updatedUser = await User.getUserById(req.params.id);
     res.json(updatedUser);
   } catch (err) {
@@ -57,7 +127,6 @@ export async function deleteUser(req, res) {
     if (!ok) return res.status(404).json({ error: 'User not found' });
     res.status(204).end();
   } catch (err) {
-    // Jos käyttäjällä on tilauksia Orders-taulussa, FK estää poiston
     if (err.code === 'ER_ROW_IS_REFERENCED_2') {
       return res.status(409).json({ error: 'Cannot delete user with existing orders' });
     }
@@ -77,5 +146,5 @@ export async function loginUser(req, res) {
   }
 
   const { password: _, ...safeUser } = user;
-  res.json(safeUser);
+  res.json({ ...safeUser, token: makeToken(user) });
 }
