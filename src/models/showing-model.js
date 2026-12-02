@@ -23,7 +23,7 @@ export async function getAllShowings() {
        sh.showing_screen_id,
        sh.showing_date,
        sh.showing_max_tickets,
-       sh.showing_available_tickets,
+       GREATEST(0, sh.showing_max_tickets - COUNT(o.order_id)) AS showing_available_tickets,
        sh.movie_id,
        sh.movie_ticket_price,
        m.movie_name,
@@ -36,6 +36,8 @@ export async function getAllShowings() {
      JOIN Movies m ON sh.movie_id = m.movie_id
      JOIN Showing_Screens s ON sh.showing_screen_id = s.showing_screen_id
      JOIN Venues v ON s.venue_id = v.venue_id
+     LEFT JOIN Orders o ON o.showings_id = sh.showings_id
+     GROUP BY sh.showings_id
      ORDER BY sh.showing_date`
   );
   return rows;
@@ -48,7 +50,7 @@ export async function getShowingById(id) {
        sh.showing_screen_id,
        sh.showing_date,
        sh.showing_max_tickets,
-       sh.showing_available_tickets,
+       GREATEST(0, sh.showing_max_tickets - COUNT(o.order_id)) AS showing_available_tickets,
        sh.movie_id,
        sh.movie_ticket_price,
        m.movie_name,
@@ -61,7 +63,9 @@ export async function getShowingById(id) {
      JOIN Movies m ON sh.movie_id = m.movie_id
      JOIN Showing_Screens s ON sh.showing_screen_id = s.showing_screen_id
      JOIN Venues v ON s.venue_id = v.venue_id
-     WHERE sh.showings_id = ?`,
+     LEFT JOIN Orders o ON o.showings_id = sh.showings_id
+     WHERE sh.showings_id = ?
+     GROUP BY sh.showings_id`,
     [id]
   );
   return rows[0] ?? null;
@@ -93,14 +97,16 @@ export async function updateShowing(id, s) {
   if (!screens[0]) return null;
 
   const [currentRows] = await pool.query(
-    'SELECT showing_max_tickets, showing_available_tickets FROM Showings WHERE showings_id = ?',
+    `SELECT sh.showing_max_tickets, COUNT(o.order_id) AS sold_tickets
+     FROM Showings sh
+     LEFT JOIN Orders o ON o.showings_id = sh.showings_id
+     WHERE sh.showings_id = ?
+     GROUP BY sh.showings_id`,
     [id]
   );
   if (!currentRows[0]) return false;
 
-  const current = currentRows[0];
-  const available = current.showing_available_tickets ?? current.showing_max_tickets;
-  const soldTickets = Math.max(0, current.showing_max_tickets - available);
+  const soldTickets = Number(currentRows[0].sold_tickets);
   const newMaxTickets = screens[0].seats_max;
 
   if (newMaxTickets < soldTickets) {

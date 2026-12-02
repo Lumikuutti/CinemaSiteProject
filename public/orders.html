@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Orders</title>
+    <title>Order a showing</title>
   </head>
   <body>
     <div id="header">
@@ -21,7 +21,28 @@
       <div id="banner"></div>
     </div>
 
-    <div class="main"></div>
+    <div class="main">
+      <h1>Order a showing</h1>
+
+      <div id="showing-info" hidden>
+        <h2 id="movie-name"></h2>
+        <p id="showing-date"></p>
+        <p id="showing-venue"></p>
+        <p id="showing-price"></p>
+        <p id="seats-left"></p>
+        <button id="order-btn" type="button">Confirm order (1 ticket)</button>
+      </div>
+
+      <p id="message" role="status"></p>
+
+      <p>
+        <a href="showings.html">Back to showings</a>
+      </p>
+
+      <h2>My orders</h2>
+      <p id="orders-message" role="status"></p>
+      <div id="orders-list"></div>
+    </div>
 
     <dialog id="login">
       <div>

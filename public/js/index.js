@@ -7,6 +7,7 @@ const dialogTitle = document.getElementById('dialog-title');
 const dialogPoster = document.getElementById('dialog-poster');
 const dialogInfo = document.getElementById('dialog-info');
 const dialogDesc = document.getElementById('dialog-desc');
+const dialogShowingsLink = document.getElementById('dialog-showings-link');
 const dialogClose = document.getElementById('dialog-close');
 
 let allMovies = [];
@@ -48,6 +49,7 @@ function openDialog(m) {
   addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating + '+' : 'Not rated');
 
   dialogDesc.textContent = m.movie_desc || 'No description available.';
+  dialogShowingsLink.href = `showings.html?movie_id=${encodeURIComponent(m.movie_id)}`;
 
   movieDialog.showModal();
 }

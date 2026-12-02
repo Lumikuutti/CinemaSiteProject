@@ -6,6 +6,12 @@ const allDatesBtn = document.getElementById('all-dates');
 const venueFilters = document.getElementById('venue-filters');
 const showingsContainer = document.getElementById('showings');
 
+const showingDialog = document.getElementById('showing-dialog');
+const showingDialogTitle = document.getElementById('showing-dialog-title');
+const showingDialogInfo = document.getElementById('showing-dialog-info');
+const showingBuyLink = document.getElementById('showing-buy-link');
+const showingDialogClose = document.getElementById('showing-dialog-close');
+
 let allShowings = [];
 
 function formatTime(dateStr) {
@@ -25,6 +31,39 @@ function toLocalDateString(dateStr) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+function addInfo(label, value) {
+  const dt = document.createElement('dt');
+  dt.textContent = label;
+  const dd = document.createElement('dd');
+  dd.textContent = value;
+  showingDialogInfo.append(dt, dd);
+}
+
+async function openShowingDialog(s) {
+  showingDialogTitle.textContent = s.movie_name;
+  showingDialogInfo.replaceChildren();
+
+  addInfo('Time', formatTime(s.showing_date));
+  addInfo('Venue', `${s.venue_name} (${s.city})`);
+  addInfo('Screen', s.screen_name);
+  addInfo('Price', `${s.movie_ticket_price} €`);
+
+  let remainingText = String(s.showing_available_tickets ?? s.showing_max_tickets);
+  try {
+    const res = await fetch(`/api/orders/availability/${s.showings_id}`);
+    if (res.ok) {
+      const avail = await res.json();
+      remainingText = `${avail.remaining} / ${avail.max_tickets}`;
+    }
+  } catch {}
+  addInfo('Tickets Left', remainingText);
+
+  showingBuyLink.href = `orders.html?showing_id=${encodeURIComponent(s.showings_id)}`;
+  showingDialog.showModal();
+}
+
+showingDialogClose.addEventListener('click', () => showingDialog.close());
 
 function buildFilters(showings) {
   const movies = new Map();
@@ -52,6 +91,11 @@ function buildFilters(showings) {
     }),
   ];
   movieFilter.replaceChildren(...movieOptions);
+
+  const initialMovieId = new URLSearchParams(window.location.search).get('movie_id');
+  if (initialMovieId && movies.has(Number(initialMovieId))) {
+    movieFilter.value = initialMovieId;
+  }
 
   const venueCheckboxes = [...venues.entries()].map(([id, labelText]) => {
     const label = document.createElement('label');
@@ -84,6 +128,30 @@ function matchesDateFilter(dateStr) {
   return true;
 }
 
+function renderShowingCard(s) {
+  const card = document.createElement('button');
+  card.type = 'button';
+
+  const title = document.createElement('strong');
+  title.textContent = s.movie_name;
+
+  const time = document.createElement('span');
+  time.textContent = formatTime(s.showing_date);
+
+  const place = document.createElement('span');
+  place.textContent = `${s.venue_name} - ${s.screen_name} (${s.movie_ticket_price} €)`;
+
+  card.append(
+    title,
+    document.createElement('br'),
+    time,
+    document.createElement('br'),
+    place
+  );
+  card.addEventListener('click', () => openShowingDialog(s));
+  return card;
+}
+
 function renderShowings() {
   const selectedMovie = movieFilter.value;
   const selectedVenues = getSelectedVenues();
@@ -102,42 +170,7 @@ function renderShowings() {
     return;
   }
 
-  const table = document.createElement('table');
-  table.border = '1';
-
-  const thead = document.createElement('thead');
-  const headRow = document.createElement('tr');
-  for (const title of ['Time', 'Movie', 'Venue', 'Screen', 'Tickets Left', 'Price (€)']) {
-    const th = document.createElement('th');
-    th.textContent = title;
-    headRow.append(th);
-  }
-  thead.append(headRow);
-
-  const tbody = document.createElement('tbody');
-  for (const s of filtered) {
-    const tr = document.createElement('tr');
-
-    const cells = [
-      formatTime(s.showing_date),
-      s.movie_name,
-      s.venue_name,
-      s.screen_name,
-      s.showing_max_tickets,
-      s.movie_ticket_price,
-    ];
-
-    for (const val of cells) {
-      const td = document.createElement('td');
-      td.textContent = val;
-      tr.append(td);
-    }
-
-    tbody.append(tr);
-  }
-
-  table.append(thead, tbody);
-  showingsContainer.replaceChildren(table);
+  showingsContainer.replaceChildren(...filtered.map(renderShowingCard));
 }
 
 movieFilter.addEventListener('change', renderShowings);
