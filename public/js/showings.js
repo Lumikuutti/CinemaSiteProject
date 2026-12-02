@@ -1,8 +1,11 @@
 const API = '/api/showings';
 
 const movieFilter = document.getElementById('movie-filter');
+const monthFilter = document.getElementById('month-filter');
 const dateFilter = document.getElementById('date-filter');
 const allDatesBtn = document.getElementById('all-dates');
+const todayBtn = document.getElementById('today-btn');
+const weekBtn = document.getElementById('week-btn');
 const venueFilters = document.getElementById('venue-filters');
 const showingsContainer = document.getElementById('showings');
 
@@ -13,6 +16,7 @@ const showingBuyLink = document.getElementById('showing-buy-link');
 const showingDialogClose = document.getElementById('showing-dialog-close');
 
 let allShowings = [];
+let dateMode = 'all';
 
 function formatTime(dateStr) {
   const d = new Date(dateStr);
@@ -26,10 +30,16 @@ function formatTime(dateStr) {
   });
 }
 
-function toLocalDateString(dateStr) {
-  const d = new Date(dateStr);
+function toLocalDateString(dateObj) {
+  const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function updateQuickButtons() {
+  allDatesBtn.setAttribute('aria-pressed', String(dateMode === 'all'));
+  todayBtn.setAttribute('aria-pressed', String(dateMode === 'today'));
+  weekBtn.setAttribute('aria-pressed', String(dateMode === 'week'));
 }
 
 function addInfo(label, value) {
@@ -49,17 +59,27 @@ async function openShowingDialog(s) {
   addInfo('Screen', s.screen_name);
   addInfo('Price', `${s.movie_ticket_price} €`);
 
-  let remainingText = String(s.showing_available_tickets ?? s.showing_max_tickets);
+  let remaining = Number(s.showing_available_tickets ?? s.showing_max_tickets);
+  let maxTickets = Number(s.showing_max_tickets);
+
   try {
     const res = await fetch(`/api/orders/availability/${s.showings_id}`);
     if (res.ok) {
       const avail = await res.json();
-      remainingText = `${avail.remaining} / ${avail.max_tickets}`;
+      remaining = Number(avail.remaining);
+      maxTickets = Number(avail.max_tickets);
     }
   } catch {}
-  addInfo('Tickets Left', remainingText);
 
-  showingBuyLink.href = `orders.html?showing_id=${encodeURIComponent(s.showings_id)}`;
+  addInfo('Tickets Left', `${remaining} / ${maxTickets}`);
+
+  if (remaining > 0) {
+    showingBuyLink.hidden = false;
+    showingBuyLink.href = `orders.html?showing_id=${encodeURIComponent(s.showings_id)}`;
+  } else {
+    showingBuyLink.hidden = true;
+  }
+
   showingDialog.showModal();
 }
 
@@ -119,10 +139,28 @@ function matchesDateFilter(dateStr) {
   const now = new Date();
   const showingDate = new Date(dateStr);
 
+  // Näytetään vain tulevat näytökset
   if (showingDate < now) return false;
 
-  if (dateFilter.value) {
-    return toLocalDateString(dateStr) === dateFilter.value;
+  if (dateMode === 'today') {
+    return toLocalDateString(showingDate) === toLocalDateString(now);
+  }
+
+  if (dateMode === 'week') {
+    // Kuluvan viikon sunnuntain loppuun asti (maanantai = viikon 1. päivä)
+    const dayOfWeek = (now.getDay() + 6) % 7; // Mon=0 ... Sun=6
+    const endOfWeek = new Date(now);
+    endOfWeek.setDate(now.getDate() + (6 - dayOfWeek));
+    endOfWeek.setHours(23, 59, 59, 999);
+    return showingDate <= endOfWeek;
+  }
+
+  if (dateMode === 'date' && dateFilter.value) {
+    return toLocalDateString(showingDate) === dateFilter.value;
+  }
+
+  if (dateMode === 'month' && monthFilter.value !== '') {
+    return showingDate.getMonth() === Number(monthFilter.value);
   }
 
   return true;
@@ -174,10 +212,42 @@ function renderShowings() {
 }
 
 movieFilter.addEventListener('change', renderShowings);
-dateFilter.addEventListener('change', renderShowings);
+
+dateFilter.addEventListener('change', () => {
+  monthFilter.value = '';
+  dateMode = dateFilter.value ? 'date' : 'all';
+  updateQuickButtons();
+  renderShowings();
+});
+
+monthFilter.addEventListener('change', () => {
+  dateFilter.value = '';
+  dateMode = monthFilter.value !== '' ? 'month' : 'all';
+  updateQuickButtons();
+  renderShowings();
+});
 
 allDatesBtn.addEventListener('click', () => {
   dateFilter.value = '';
+  monthFilter.value = '';
+  dateMode = 'all';
+  updateQuickButtons();
+  renderShowings();
+});
+
+todayBtn.addEventListener('click', () => {
+  dateFilter.value = '';
+  monthFilter.value = '';
+  dateMode = 'today';
+  updateQuickButtons();
+  renderShowings();
+});
+
+weekBtn.addEventListener('click', () => {
+  dateFilter.value = '';
+  monthFilter.value = '';
+  dateMode = 'week';
+  updateQuickButtons();
   renderShowings();
 });
 

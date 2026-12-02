@@ -29,11 +29,35 @@
             <option value="">All Movies</option>
           </select>
         </label>
+
+        <label>
+          Month
+          <select id="month-filter">
+            <option value="">All Months</option>
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+        </label>
+
         <label>
           Date
           <input type="date" id="date-filter" />
         </label>
-        <button type="button" id="all-dates">All Upcoming</button>
+
+        <button type="button" id="all-dates" aria-pressed="true">All Upcoming</button>
+        <button type="button" id="today-btn" aria-pressed="false">Today</button>
+        <button type="button" id="week-btn" aria-pressed="false">This Week</button>
+
         <div id="venue-filters"></div>
       </div>
       <div id="showings-list">
