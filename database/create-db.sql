@@ -58,8 +58,10 @@ CREATE TABLE Orders (
     order_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     showings_id INT NOT NULL,
+    movie_id INT NOT NULL,
     order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (showings_id) REFERENCES Showings (showings_id),
+    FOREIGN KEY (movie_id) REFERENCES Movies (movie_id),
     FOREIGN KEY (user_id) REFERENCES Users (user_id)
 );
 
