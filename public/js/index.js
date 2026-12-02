@@ -1,5 +1,6 @@
 const list = document.getElementById('movie-list');
 const message = document.getElementById('message');
+const searchInput = document.getElementById('movie-search');
 
 const movieDialog = document.getElementById('movie-dialog');
 const dialogTitle = document.getElementById('dialog-title');
@@ -7,6 +8,8 @@ const dialogPoster = document.getElementById('dialog-poster');
 const dialogInfo = document.getElementById('dialog-info');
 const dialogDesc = document.getElementById('dialog-desc');
 const dialogClose = document.getElementById('dialog-close');
+
+let allMovies = [];
 
 function renderCard(m) {
   const card = document.createElement('button');
@@ -49,15 +52,32 @@ function openDialog(m) {
   movieDialog.showModal();
 }
 
+function renderMovies() {
+  const query = searchInput.value.trim().toLowerCase();
+  const filtered = query
+    ? allMovies.filter((m) => m.movie_name.toLowerCase().startsWith(query))
+    : allMovies;
+
+  list.replaceChildren(...filtered.map(renderCard));
+
+  if (allMovies.length === 0) {
+    message.textContent = 'No movies yet.';
+  } else if (filtered.length === 0) {
+    message.textContent = 'No matching movies.';
+  } else {
+    message.textContent = '';
+  }
+}
+
 dialogClose.addEventListener('click', () => movieDialog.close());
+searchInput.addEventListener('input', renderMovies);
 
 async function loadMovies() {
   try {
     const res = await fetch('/api/movies');
     if (!res.ok) throw new Error();
-    const movies = await res.json();
-    list.replaceChildren(...movies.map(renderCard));
-    message.textContent = movies.length ? '' : 'No movies yet.';
+    allMovies = await res.json();
+    renderMovies();
   } catch {
     message.textContent = 'Could not load movies.';
   }

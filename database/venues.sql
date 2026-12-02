@@ -13,21 +13,21 @@ INSERT INTO
 VALUES (
         1,
         'Helsinki',
-        'Salomonkatu 15',
-        '00100',
-        'Tennispalatsi'
+        'Valokankaankatu 14',
+        '00999',
+        'Kino Revontuli'
     ),
     (
         2,
         'Espoo',
-        'Piispansilta 11',
-        '02230',
-        'Omena'
+        'Hopeakuja 8B',
+        '33999',
+        'Elokuvateatteri Nebula'
     ),
     (
         3,
         'Vantaa',
-        'Vantaanportinkatu 3',
-        '01510',
-        'Flamingo'
+        'Tähtipoluntie 3',
+        '20999',
+        'Bio Lumous'
     );

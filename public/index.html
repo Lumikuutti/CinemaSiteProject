@@ -9,7 +9,6 @@
     <div id="header">
       <div id="nav">
         <a href="index.html">Home</a>
-        <a href="movies.html">Movies</a>
         <a href="showings.html">Showings</a>
         <a href="orders.html">Orders</a>
         <a href="users.html" id="profile-link" hidden>Profile</a>
@@ -23,6 +22,11 @@
     </div>
 
     <div class="main">
+      <div id="search">
+        <label for="movie-search">Search movies</label>
+        <input id="movie-search" type="search" placeholder="Search by title..." />
+      </div>
+
       <div id="movie-list"></div>
       <p id="message" role="status"></p>
       <div id="random-movies"></div>
