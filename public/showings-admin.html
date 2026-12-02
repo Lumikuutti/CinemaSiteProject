@@ -9,6 +9,7 @@
     <div id="header">
       <div id="nav">
         <a href="index.html">Home</a>
+        <a href="movies-admin.html">Movies</a>
         <a href="showings-admin.html">Showings</a>
         <a href="users-admin.html">Users</a>
         <a href="orders-admin.html">Orders</a>
@@ -86,6 +87,7 @@
             name="username"
             type="text"
             autocomplete="username"
+            placeholder="Username"
             required
           />
         </div>
@@ -97,6 +99,7 @@
             name="password"
             type="password"
             autocomplete="current-password"
+            placeholder="Password"
             required
           />
         </div>
@@ -112,14 +115,17 @@
         <button id="close-register" type="button" aria-label="Close">&times;</button>
       </div>
 
+      <p><small><span aria-hidden="true">*</span> Required field</small></p>
+
       <form id="register-form">
         <div>
-          <label for="register-username">Username</label>
+          <label for="register-username">Username <span aria-hidden="true">*</span></label>
           <input
             id="register-username"
             name="username"
             type="text"
             autocomplete="username"
+            placeholder="3–50 characters"
             minlength="3"
             maxlength="50"
             required
@@ -127,30 +133,38 @@
         </div>
 
         <div>
-          <label for="register-email">Email</label>
+          <label for="register-email">Email <span aria-hidden="true">*</span></label>
           <input
             id="register-email"
             name="email"
             type="email"
             autocomplete="email"
+            placeholder="name@metropolia.fi"
+            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
+            title="Email must end with @metropolia.fi"
             required
           />
         </div>
 
         <div>
-          <label for="register-password">Password</label>
+          <label for="register-password">Password <span aria-hidden="true">*</span></label>
           <input
             id="register-password"
             name="password"
             type="password"
             autocomplete="new-password"
+            aria-describedby="password-rules"
             minlength="8"
             required
           />
+          <br />
+          <small id="password-rules">
+            At least 8 characters, including at least one number and one special character.
+          </small>
         </div>
 
         <div>
-          <label for="register-password-confirm">Confirm Password</label>
+          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
           <input
             id="register-password-confirm"
             name="password-confirm"

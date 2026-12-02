@@ -9,6 +9,7 @@ const closeLoginBtn = document.getElementById('close-login');
 const closeRegisterBtn = document.getElementById('close-register');
 const logoutBtn = document.getElementById('logout-btn');
 
+const nav = document.getElementById('nav');
 const navUsername = document.getElementById('nav-username');
 const profileLink = document.getElementById('profile-link');
 
@@ -46,6 +47,58 @@ function isAdmin() {
   return Boolean(user && user.user_role === 'admin' && user.token);
 }
 
+function renderAdminMenu() {
+  if (!nav) return;
+
+  const existing = document.getElementById('admin-tools-menu');
+  if (!isAdmin()) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  if (existing) return;
+
+  const details = document.createElement('details');
+  details.id = 'admin-tools-menu';
+
+  const summary = document.createElement('summary');
+  summary.textContent = 'Admin Tools';
+
+  const list = document.createElement('ul');
+  const adminLinks = [
+    { href: 'movies-admin.html', label: 'Manage Movies' },
+    { href: 'showings-admin.html', label: 'Manage Showings' },
+    { href: 'users-admin.html', label: 'Manage Users' },
+    { href: 'orders-admin.html', label: 'Manage Orders' },
+  ];
+
+  for (const item of adminLinks) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = item.href;
+    a.textContent = item.label;
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+
+  details.append(summary, list);
+
+  if (navUsername) {
+    nav.insertBefore(details, navUsername);
+  } else if (loginOpenBtn) {
+    nav.insertBefore(details, loginOpenBtn);
+  } else {
+    nav.appendChild(details);
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const menu = document.getElementById('admin-tools-menu');
+  if (menu && menu.open && !menu.contains(event.target)) {
+    menu.open = false;
+  }
+});
+
 function updateAuthUI() {
   const user = getLoggedInUser();
   const isAdminPage = window.location.pathname.includes('-admin');
@@ -71,6 +124,8 @@ function updateAuthUI() {
       navUsername.textContent = '';
     }
   }
+
+  renderAdminMenu();
 
   if (isAdminPage) {
     const allowed = isAdmin();
@@ -132,6 +187,12 @@ if (loginForm) {
         return;
       }
 
+      const isAdminPage = window.location.pathname.includes('-admin');
+      if (isAdminPage && data.user_role !== 'admin') {
+        loginMessage.textContent = 'Admin privileges required.';
+        return;
+      }
+
       localStorage.setItem('user', JSON.stringify(data));
       loginForm.reset();
       loginMessage.textContent = '';
@@ -152,6 +213,30 @@ if (registerForm) {
     const email = document.getElementById('register-email').value.trim();
     const password = document.getElementById('register-password').value;
     const confirmPassword = document.getElementById('register-password-confirm').value;
+
+    if (!username || !email || !password || !confirmPassword) {
+      registerMessage.textContent = 'Please fill in all required fields.';
+      return;
+    }
+
+    if (username.length < 3 || username.length > 50) {
+      registerMessage.textContent = 'Username must be 3–50 characters long.';
+      return;
+    }
+
+    if (!email.toLowerCase().endsWith('@metropolia.fi')) {
+      registerMessage.textContent = 'Email must end with @metropolia.fi.';
+      return;
+    }
+
+    const hasNumber = /\d/.test(password);
+    const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
+
+    if (password.length < 8 || !hasNumber || !hasSpecialChar) {
+      registerMessage.textContent =
+        'Password must be at least 8 characters and include a number and a special character.';
+      return;
+    }
 
     if (password !== confirmPassword) {
       registerMessage.textContent = 'Passwords do not match.';

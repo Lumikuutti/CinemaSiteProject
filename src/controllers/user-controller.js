@@ -11,9 +11,35 @@ function makeToken(user) {
 
 const REQUIRED = ['username', 'password', 'email'];
 
+function validateUserFields({ username, email, password }, requirePassword = true) {
+  const trimmedUsername = String(username ?? '').trim();
+  const trimmedEmail = String(email ?? '').trim();
+
+  if (trimmedUsername.length < 3 || trimmedUsername.length > 50) {
+    return 'Username must be 3–50 characters long.';
+  }
+
+  if (!trimmedEmail.toLowerCase().endsWith('@metropolia.fi')) {
+    return 'Email must end with @metropolia.fi.';
+  }
+
+  if (requirePassword || (password !== undefined && password !== '')) {
+    const pwd = String(password ?? '');
+    const hasNumber = /\d/.test(pwd);
+    const hasSpecialChar = /[^A-Za-z0-9]/.test(pwd);
+
+    if (pwd.length < 8 || !hasNumber || !hasSpecialChar) {
+      return 'Password must be at least 8 characters and include a number and a special character.';
+    }
+  }
+
+  return null;
+}
+
 function validate(body) {
   const missing = REQUIRED.filter((f) => body[f] === undefined || body[f] === '');
-  return missing.length ? `Missing fields: ${missing.join(', ')}` : null;
+  if (missing.length) return `Missing fields: ${missing.join(', ')}`;
+  return validateUserFields(body, true);
 }
 
 function isCallerAdmin(req) {
@@ -46,7 +72,12 @@ export async function addUser(req, res) {
   const role = req.body.user_role === 'admin' && isCallerAdmin(req) ? 'admin' : 'user';
 
   try {
-    const id = await User.createUser({ ...req.body, user_role: role });
+    const id = await User.createUser({
+      ...req.body,
+      username: req.body.username.trim(),
+      email: req.body.email.trim(),
+      user_role: role,
+    });
     const createdUser = await User.getUserById(id);
     res.status(201).json({ ...createdUser, token: makeToken(createdUser) });
   } catch (err) {
@@ -63,8 +94,15 @@ export async function updateUser(req, res) {
     return res.status(400).json({ error: 'Missing fields: username, email' });
   }
 
+  const fieldError = validateUserFields(req.body, false);
+  if (fieldError) return res.status(400).json({ error: fieldError });
+
   // Estetään tavallista käyttäjää ylentämästä itseään adminiksi
-  const safeBody = { ...req.body };
+  const safeBody = {
+    ...req.body,
+    username: username.trim(),
+    email: email.trim(),
+  };
   if (req.user.user_role !== 'admin') {
     safeBody.user_role = 'user';
   }
