@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order a showing</title>
+  </head>
+  <body>
+    <div id="header">
+      <div id="nav">
+        <a href="index.html">Home</a>
+        <a href="showings.html">Showings</a>
+        <a href="orders.html">Orders</a>
+        <a href="users.html" id="profile-link" hidden>Profile</a>
+
+        <button id="login-open-btn" type="button">Login</button>
+        <button id="register-open-btn" type="button">Register</button>
+        <span id="nav-username" hidden></span>
+        <button id="logout-btn" type="button" hidden>Logout</button>
+      </div>
+      <div id="banner"></div>
+    </div>
+
+    <div class="main">
+      <h1>Order a showing</h1>
+
+      <div id="showing-info" hidden>
+        <h2 id="movie-name"></h2>
+        <p id="showing-date"></p>
+        <p id="showing-venue"></p>
+        <p id="showing-price"></p>
+        <p id="seats-left"></p>
+        <button id="order-btn" type="button">Confirm order (1 ticket)</button>
+      </div>
+
+      <p id="message" role="status"></p>
+
+      <p>
+        <a href="showings.html">Back to showings</a>
+      </p>
+
+      <h2>My orders</h2>
+      <p id="orders-message" role="status"></p>
+      <div id="orders-list"></div>
+    </div>
+
+    <dialog id="login">
+      <div>
+        <h2>Login</h2>
+        <button id="close-login" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="login-form">
+        <div>
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Username"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            required
+          />
+        </div>
+
+        <button type="submit">Log in</button>
+        <p id="login-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="register">
+      <div>
+        <h2>Register</h2>
+        <button id="close-register" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <p><small><span aria-hidden="true">*</span> Required field</small></p>
+
+      <form id="register-form">
+        <div>
+          <label for="register-username">Username <span aria-hidden="true">*</span></label>
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="3–50 characters"
+            minlength="3"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-email">Email <span aria-hidden="true">*</span></label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-password">Password <span aria-hidden="true">*</span></label>
+          <input
+            id="register-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            aria-describedby="password-rules"
+            minlength="8"
+            required
+          />
+          <br />
+          <small id="password-rules">
+            At least 8 characters, including at least one number and one special character.
+          </small>
+        </div>
+
+        <div>
+          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
+          <input
+            id="register-password-confirm"
+            name="password-confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit">Create account</button>
+        <p id="register-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <footer></footer>
+    <script src="js/auth.js"></script>
+    <script src="js/orders.js"></script>
+  </body>
+</html>

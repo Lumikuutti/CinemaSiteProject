@@ -6,9 +6,6 @@ const cancelBtn = document.getElementById('cancel-btn');
 const userSelect = document.getElementById('user-select');
 const showingSelect = document.getElementById('showing-select');
 const message = document.getElementById('message');
-const adminContent = document.getElementById('admin-content');
-const logoutBtn = document.getElementById('logout-btn');
-const navUsername = document.getElementById('nav-username');
 
 let editingId = null;
 
@@ -20,18 +17,6 @@ function cell(text) {
   const td = document.createElement('td');
   td.textContent = text ?? '';
   return td;
-}
-
-function authFetch(url, options = {}) {
-  const user = getLoggedInUser();
-  const headers = { ...(options.headers || {}) };
-  if (user && user.token) headers.Authorization = `Bearer ${user.token}`;
-  return fetch(url, { ...options, headers });
-}
-
-function getLoggedInUser() {
-  const saved = localStorage.getItem('user');
-  return saved ? JSON.parse(saved) : null;
 }
 
 function formatDate(value) {
@@ -67,8 +52,13 @@ function renderRow(o) {
 }
 
 async function loadOrders() {
+  if (!isAdmin()) {
+    rows.replaceChildren();
+    return;
+  }
+
   try {
-    const res = await authFetch(API);
+    const res = await fetch(API, { headers: authHeaders() });
     if (res.status === 401 || res.status === 403) {
       show('Admin login required, or your login has expired. Please log in again.');
       return;
@@ -83,10 +73,12 @@ async function loadOrders() {
 }
 
 async function loadChoices() {
+  if (!isAdmin()) return;
+
   try {
     const [usersRes, showingsRes] = await Promise.all([
-      authFetch('/api/users'),
-      authFetch('/api/showings'),
+      fetch('/api/users', { headers: authHeaders() }),
+      fetch('/api/showings', { headers: authHeaders() }),
     ]);
     if (!usersRes.ok || !showingsRes.ok) throw new Error();
     const users = await usersRes.json();
@@ -112,7 +104,10 @@ async function loadChoices() {
 async function deleteOrder(o) {
   if (!confirm(`Delete order #${o.order_id} (${o.username}, ${o.movie_name})?`)) return;
 
-  const res = await authFetch(`${API}/${o.order_id}`, { method: 'DELETE' });
+  const res = await fetch(`${API}/${o.order_id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
   if (res.ok) {
     if (editingId === o.order_id) resetForm();
     show(`Deleted order #${o.order_id}. That seat is available again.`);
@@ -147,9 +142,9 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (editingId === null) return;
 
-  const res = await authFetch(`${API}/${editingId}`, {
+  const res = await fetch(`${API}/${editingId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       user_id: Number(userSelect.value),
       showings_id: Number(showingSelect.value),
@@ -166,27 +161,16 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-// --- Auth (client-side only, same approach as users-admin.js) ---
-
-function updateAuthUI() {
-  const user = getLoggedInUser();
-  logoutBtn.hidden = !user;
-  navUsername.hidden = !user;
-  navUsername.textContent = user ? `Logged in as ${user.username} (${user.user_role})` : '';
+function initOrdersAdmin() {
+  if (isAdmin()) {
+    loadChoices();
+    loadOrders();
+  } else {
+    rows.replaceChildren();
+    resetForm();
+  }
 }
 
-logoutBtn.addEventListener('click', () => {
-  localStorage.removeItem('user');
-  location.reload();
-});
+window.addEventListener('auth-changed', initOrdersAdmin);
 
-updateAuthUI();
-
-const current = getLoggedInUser();
-if (current && current.user_role === 'admin') {
-  adminContent.hidden = false;
-  loadChoices();
-  loadOrders();
-} else {
-  show('Admins only. Log in with an admin account (for example on the Users admin page) and reload.');
-}
+initOrdersAdmin();

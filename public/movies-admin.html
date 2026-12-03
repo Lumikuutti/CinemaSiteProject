@@ -8,47 +8,168 @@
   <body>
     <div id="header">
       <div id="nav">
-        <!--Insert logo-->
-        <a href="index.html">Home</a>
-        <a href="movies.html">Movies</a>
-        <a href="showings.html">Showing Now</a>
-        <a href="user.html">Profile</a>
+        <a href="admin-tools.html">
+          <button type="button">Exit</button>
+        </a>
+        
+        <button id="login-open-btn" type="button">Login</button>
+        <button id="register-open-btn" type="button">Register</button>
+        <span id="nav-username" hidden></span>
+        <button id="logout-btn" type="button" hidden>Logout</button>
       </div>
+      <div id="banner"></div>
     </div>
-    <div class="main">
-        <h1>Movies</h1>
 
-        <table border="1">
-          <thead>
-            <tr>
-              <th>Poster</th><th>Name</th><th>Length</th><th>Age Rating</th><th>Director</th><th>Genres</th><th></th>
-            </tr>
-          </thead>
-          <tbody id="movie-rows"></tbody>
-        </table>
-
-        <h2 id="form-title">Add a movie</h2>
-        <form id="add-form">
-          <label>Name <input name="movie_name" required></label><br>
-          <label>Length (minutes) <input name="movie_length" type="number" min="1" required></label><br>
-          <label>Director <input name="movie_director" required></label><br>
-          <label>Genres <input name="movie_genres" placeholder="Drama, Comedy" required></label><br>
-          <label>Age rating <input name="movie_age_rating" type="number" min="0"></label><br>
-
-          Poster
-          <input name="movie_poster" id="poster-input" type="file" accept="image/png, image/jpeg, image/webp" hidden>
-          <button type="button" id="poster-btn">Choose file...</button>
-          <span id="poster-name">No file chosen</span><br>
-
-          <label>Description <textarea name="movie_desc" rows="3"></textarea></label><br>
-          <button type="submit" id="submit-btn">Add movie</button>
-          <button type="button" id="cancel-btn" hidden>Cancel</button>
-        </form>
-        <p id="message" role="status"></p>
+    <div id="admin-guard" hidden>
+      <p>Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
-    <footer>
-      <!--Insert footer stuff-->
-    </footer>
+
+    <div class="main" hidden>
+      <h1>Movies</h1>
+
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Poster</th>
+            <th>Name</th>
+            <th>Length</th>
+            <th>Age Rating</th>
+            <th>Director</th>
+            <th>Genres</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="movie-rows"></tbody>
+      </table>
+
+      <h2 id="form-title">Add a movie</h2>
+      <form id="add-form">
+        <label>Name <input name="movie_name" required /></label><br />
+        <label>Length (minutes) <input name="movie_length" type="number" min="1" required /></label><br />
+        <label>Director <input name="movie_director" required /></label><br />
+        <label>Genres <input name="movie_genres" placeholder="Drama, Comedy" required /></label><br />
+        <label>Age rating <input name="movie_age_rating" type="number" min="0" /></label><br />
+
+        Poster
+        <input name="movie_poster" id="poster-input" type="file" accept="image/png, image/jpeg, image/webp" hidden />
+        <button type="button" id="poster-btn">Choose file...</button>
+        <span id="poster-name">No file chosen</span><br />
+
+        <label>Description <textarea name="movie_desc" rows="3"></textarea></label><br />
+        <button type="submit" id="submit-btn">Add movie</button>
+        <button type="button" id="cancel-btn" hidden>Cancel</button>
+      </form>
+      <p id="message" role="status"></p>
+    </div>
+
+    <dialog id="login">
+      <div>
+        <h2>Login</h2>
+        <button id="close-login" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="login-form">
+        <div>
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Username"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            required
+          />
+        </div>
+
+        <button type="submit">Log in</button>
+        <p id="login-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="register">
+      <div>
+        <h2>Register</h2>
+        <button id="close-register" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <p><small><span aria-hidden="true">*</span> Required field</small></p>
+
+      <form id="register-form">
+        <div>
+          <label for="register-username">Username <span aria-hidden="true">*</span></label>
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="3–50 characters"
+            minlength="3"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-email">Email <span aria-hidden="true">*</span></label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="register-password">Password <span aria-hidden="true">*</span></label>
+          <input
+            id="register-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            aria-describedby="password-rules"
+            minlength="8"
+            required
+          />
+          <br />
+          <small id="password-rules">
+            At least 8 characters, including at least one number and one special character.
+          </small>
+        </div>
+
+        <div>
+          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
+          <input
+            id="register-password-confirm"
+            name="password-confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit">Create account</button>
+        <p id="register-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <footer></footer>
+    <script src="js/auth.js"></script>
     <script src="js/movies-admin.js"></script>
   </body>
 </html>

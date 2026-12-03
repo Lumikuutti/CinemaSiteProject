@@ -54,6 +54,9 @@ export async function updateShowing(req, res) {
     const updatedShowing = await Showing.getShowingById(req.params.id);
     res.json(updatedShowing);
   } catch (err) {
+    if (err.code === 'CAPACITY_TOO_SMALL') {
+      return res.status(400).json({ error: err.message });
+    }
     if (err.code === 'ER_NO_REFERENCED_ROW_2') {
       return res.status(400).json({ error: 'Screen or movie is not available' });
     }
@@ -62,7 +65,15 @@ export async function updateShowing(req, res) {
 }
 
 export async function deleteShowing(req, res) {
-  const ok = await Showing.deleteShowing(req.params.id);
-  if (!ok) return res.status(404).json({ error: 'Showing not found' });
-  res.status(204).end();
+  try {
+    const ok = await Showing.deleteShowing(req.params.id);
+    if (!ok) return res.status(404).json({ error: 'Showing not found' });
+    res.status(204).end();
+  } catch (err) {
+    // Orders reference the showing, so the foreign key blocks the delete
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'Cannot delete a showing that has orders' });
+    }
+    res.status(500).json({ error: 'Database error' });
+  }
 }

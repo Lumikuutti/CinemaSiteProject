@@ -1,15 +1,14 @@
-import { Router } from "express";
-import { getMovies, getMovie, removeMovie, addMovie, editMovie } from "../controllers/movie-controller.js";
-import { posterUpload } from "../middlewares/upload.js";
+import { Router } from 'express';
+import { getMovies, getMovie, removeMovie, addMovie, editMovie } from '../controllers/movie-controller.js';
+import { posterUpload } from '../middlewares/upload.js';
+import { requireAdmin } from '../middlewares/auth.js';
 
 const router = Router();
 
-router.post('/', posterUpload, addMovie);
-router.put('/:id', posterUpload, editMovie);
 router.get('/', getMovies);
 router.get('/:id', getMovie);
-router.delete('/:id', removeMovie);
-router.post('/', addMovie);
-router.put('/:id', editMovie)
+router.post('/', requireAdmin, posterUpload, addMovie);
+router.put('/:id', requireAdmin, posterUpload, editMovie);
+router.delete('/:id', requireAdmin, removeMovie);
 
 export default router;

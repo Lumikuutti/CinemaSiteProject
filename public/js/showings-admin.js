@@ -7,11 +7,11 @@ const form = document.getElementById('add-form');
 const movieSelect = document.getElementById('movie-select');
 const venueSelect = document.getElementById('venue-select');
 const screenSelect = document.getElementById('screen-select');
-const maxTicketsLabel = document.getElementById('max-tickets-label');
 const message = document.getElementById('message');
 const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
 const cancelBtn = document.getElementById('cancel-btn');
+const maxTicketsLabel = document.getElementById('max-tickets-label');
 
 let editingId = null;
 let allScreens = [];
@@ -35,12 +35,14 @@ function formatDateForInput(dateStr) {
 
 function formatDateForDisplay(dateStr) {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleString();
+  return new Date(dateStr).toLocaleString('fi-FI', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 }
 
 function renderRow(s) {
   const tr = document.createElement('tr');
-
   const actionTd = document.createElement('td');
 
   const edit = document.createElement('button');
@@ -55,13 +57,15 @@ function renderRow(s) {
 
   actionTd.append(edit, ' ', del);
 
+  const ticketsLeft = s.showing_available_tickets ?? s.showing_max_tickets;
+
   tr.append(
     cell(s.showings_id),
     cell(s.movie_name),
     cell(s.venue_name),
     cell(s.screen_name),
     cell(formatDateForDisplay(s.showing_date)),
-    cell(`${s.showing_max_tickets} / ${s.seats_max}`),
+    cell(`${ticketsLeft} / ${s.showing_max_tickets}`),
     cell(s.movie_ticket_price),
     actionTd
   );
@@ -149,13 +153,17 @@ async function loadShowings() {
 
 async function deleteShowing(s) {
   if (!confirm(`Delete showing for "${s.movie_name}"?`)) return;
-  const res = await fetch(API + '/' + s.showings_id, { method: 'DELETE' });
+  const res = await fetch(API + '/' + s.showings_id, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
   if (res.ok) {
     if (editingId === s.showings_id) resetForm();
     show('Showing deleted.');
     loadShowings();
   } else {
-    show('Could not delete the showing.');
+    const err = await res.json().catch(() => ({}));
+    show(err.error || 'Could not delete the showing.');
   }
 }
 
@@ -208,7 +216,7 @@ form.addEventListener('submit', async (e) => {
 
   const res = await fetch(editing ? API + '/' + editingId : API, {
     method: editing ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(data),
   });
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Tools</title>
+  </head>
+  <body>
+    <div id="header">
+      <div id="nav">
+        <span id="nav-username" hidden></span>
+        <button id="logout-btn" type="button" hidden>Logout</button>
+        <button id="login-open-btn" type="button">Login</button>
+        <button id="register-open-btn" type="button" hidden>Register</button>
+      </div>
+      <div id="banner"></div>
+    </div>
+
+    <div id="admin-guard" hidden>
+      <p>Admin access required. Please log in with an administrator account to view this page.</p>
+      <a href="index.html">Back to Home</a>
+    </div>
+
+    <div class="main" hidden>
+      <h1>Admin Tools</h1>
+
+      <ul>
+        <li><a href="movies-admin.html">Manage Movies</a></li>
+        <li><a href="showings-admin.html">Manage Showings</a></li>
+        <li><a href="users-admin.html">Manage Users</a></li>
+        <li><a href="orders-admin.html">Manage Orders</a></li>
+      </ul>
+
+      <p>
+        <a href="index.html">
+          <button type="button">Exit Admin Tools</button>
+        </a>
+      </p>
+    </div>
+
+    <dialog id="login">
+      <div>
+        <h2>Login</h2>
+        <button id="close-login" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="login-form">
+        <div>
+          <label for="login-username">Username</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Username"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            required
+          />
+        </div>
+
+        <button type="submit">Log in</button>
+        <p id="login-message" role="status"></p>
+      </form>
+    </dialog>
+
+    <footer></footer>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
