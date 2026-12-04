@@ -1,6 +1,7 @@
 const list = document.getElementById('movie-list');
 const message = document.getElementById('message');
 const searchInput = document.getElementById('movie-search');
+const ageRadios = document.querySelectorAll('input[name="age-filter"]');
 
 const movieDialog = document.getElementById('movie-dialog');
 const dialogTitle = document.getElementById('dialog-title');
@@ -11,6 +12,7 @@ const dialogShowingsLink = document.getElementById('dialog-showings-link');
 const dialogClose = document.getElementById('dialog-close');
 
 let allMovies = [];
+let selectedAge = 'all';
 
 function renderCard(m) {
   const card = document.createElement('button');
@@ -54,11 +56,35 @@ function openDialog(m) {
   movieDialog.showModal();
 }
 
+function matchesAgeFilter(m) {
+  if (selectedAge === 'all') return true;
+  if (m.movie_age_rating == null) return false;
+
+  const age = Number(m.movie_age_rating);
+
+  if (selectedAge === '0-7') return age >= 0 && age <= 7;
+  if (selectedAge === '9-12') return age >= 8 && age <= 12;
+  if (selectedAge === '13-17') return age >= 13 && age <= 17;
+  if (selectedAge === '18+') return age >= 18;
+
+  return true;
+}
+
+ageRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    selectedAge = radio.value;
+    renderMovies();
+  });
+});
+
 function renderMovies() {
   const query = searchInput.value.trim().toLowerCase();
-  const filtered = query
-    ? allMovies.filter((m) => m.movie_name.toLowerCase().startsWith(query))
-    : allMovies;
+
+  const filtered = allMovies.filter((m) => {
+    const matchesTitle = !query || m.movie_name.toLowerCase().startsWith(query);
+    const matchesAge = matchesAgeFilter(m);
+    return matchesTitle && matchesAge;
+  });
 
   list.replaceChildren(...filtered.map(renderCard));
 

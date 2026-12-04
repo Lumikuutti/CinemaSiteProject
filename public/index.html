@@ -25,6 +25,29 @@
       <div id="search">
         <label for="movie-search">Search movies</label>
         <input id="movie-search" type="search" placeholder="Search by title..." />
+
+        <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
+          <label>
+            <input type="radio" name="age-filter" value="all" checked />
+            All
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="0-7" />
+            0–7 (Young Children)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="9-12" />
+            9–12 (Children)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="13-17" />
+            13–17 (Teens)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="18+" />
+            18+ (Adults)
+          </label>
+        </div>
       </div>
 
       <div id="movie-list"></div>
