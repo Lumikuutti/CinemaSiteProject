@@ -48,7 +48,7 @@ function openDialog(m) {
   addInfo('Director', m.movie_director);
   addInfo('Genres', m.movie_genres);
   addInfo('Length', m.movie_length + ' min');
-  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating + '+' : 'Not rated');
+  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating : 'Not rated');
 
   dialogDesc.textContent = m.movie_desc || 'No description available.';
   dialogShowingsLink.href = `showings.html?movie_id=${encodeURIComponent(m.movie_id)}`;
@@ -62,9 +62,9 @@ function matchesAgeFilter(m) {
 
   const age = Number(m.movie_age_rating);
 
-  if (selectedAge === '0-7') return age >= 0 && age <= 7;
-  if (selectedAge === '9-12') return age >= 8 && age <= 12;
-  if (selectedAge === '13-17') return age >= 13 && age <= 17;
+  if (selectedAge === '0-6') return age >= 0 && age <= 6;
+  if (selectedAge === '7-13') return age >= 7 && age <= 13;
+  if (selectedAge === '14-17') return age >= 14 && age <= 17;
   if (selectedAge === '18+') return age >= 18;
 
   return true;
