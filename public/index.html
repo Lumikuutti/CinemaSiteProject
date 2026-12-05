@@ -30,44 +30,42 @@
       <div id="search">
         <label for="movie-search">Search movies</label>
         <input id="movie-search" type="search" placeholder="Search by title..." />
-
-        <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
-          <label>
-            <input type="radio" name="age-filter" value="all" checked />
-            All
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="0-6" />
-            0–6 (Young Children)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="7-13" />
-            7–13 (Children)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="14-17" />
-            14–17 (Teens)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="18+" />
-            18+ (Adults)
-          </label>
-        </div>
       </div>
-
+      <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
+                <label>
+                  <input type="radio" name="age-filter" value="all" checked />
+                  All
+                </label>
+                <label>
+                  <input type="radio" name="age-filter" value="0-6" />
+                  0–6 (Young Children)
+                </label>
+                <label>
+                  <input type="radio" name="age-filter" value="7-13" />
+                  7–13 (Children)
+                </label>
+                <label>
+                  <input type="radio" name="age-filter" value="14-17" />
+                  14–17 (Teens)
+                </label>
+                <label>
+                  <input type="radio" name="age-filter" value="18+" />
+                  18+ (Adults)
+                </label>
+      </div>
       <div id="movie-list"></div>
       <p id="message" role="status"></p>
-      <div id="random-movies"></div>
-      <div id="random-shows"></div>
     </div>
 
-    <dialog id="movie-dialog">
+    <dialog class="movie-showing-dialog" id="movie-dialog">
       <h2 id="dialog-title"></h2>
+    <div>
       <img id="dialog-poster" alt="" width="200" />
-      <dl id="dialog-info"></dl>
+      <dl class="movie-showing-info" id="dialog-info"></dl>
       <p id="dialog-desc"></p>
       <a id="dialog-showings-link" href="showings.html">See Showings</a>
-      <button type="button" id="dialog-close">Close</button>
+    </div>
+      <button class="close-btn" type="button" id="dialog-close">Close</button>
     </dialog>
 
     <dialog id="login">
