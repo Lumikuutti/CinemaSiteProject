@@ -3,11 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/home.css" />
     <title>Admin Tools</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
+        <div id="logo"></div>
         <span id="nav-username" hidden></span>
         <button id="logout-btn" type="button" hidden>Logout</button>
         <button id="login-open-btn" type="button">Login</button>
@@ -69,7 +71,7 @@
           />
         </div>
 
-        <button type="submit">Log in</button>
+        <button class="submit-btn" type="submit">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
