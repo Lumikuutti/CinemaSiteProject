@@ -1,6 +1,7 @@
 const list = document.getElementById('movie-list');
 const message = document.getElementById('message');
 const searchInput = document.getElementById('movie-search');
+const ageRadios = document.querySelectorAll('input[name="age-filter"]');
 
 const movieDialog = document.getElementById('movie-dialog');
 const dialogTitle = document.getElementById('dialog-title');
@@ -11,6 +12,7 @@ const dialogShowingsLink = document.getElementById('dialog-showings-link');
 const dialogClose = document.getElementById('dialog-close');
 
 let allMovies = [];
+let selectedAge = 'all';
 
 function renderCard(m) {
   const card = document.createElement('button');
@@ -46,7 +48,7 @@ function openDialog(m) {
   addInfo('Director', m.movie_director);
   addInfo('Genres', m.movie_genres);
   addInfo('Length', m.movie_length + ' min');
-  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating + '+' : 'Not rated');
+  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating : 'Not rated');
 
   dialogDesc.textContent = m.movie_desc || 'No description available.';
   dialogShowingsLink.href = `showings.html?movie_id=${encodeURIComponent(m.movie_id)}`;
@@ -54,11 +56,35 @@ function openDialog(m) {
   movieDialog.showModal();
 }
 
+function matchesAgeFilter(m) {
+  if (selectedAge === 'all') return true;
+  if (m.movie_age_rating == null) return false;
+
+  const age = Number(m.movie_age_rating);
+
+  if (selectedAge === '0-6') return age >= 0 && age <= 6;
+  if (selectedAge === '7-13') return age >= 7 && age <= 13;
+  if (selectedAge === '14-17') return age >= 14 && age <= 17;
+  if (selectedAge === '18+') return age >= 18;
+
+  return true;
+}
+
+ageRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    selectedAge = radio.value;
+    renderMovies();
+  });
+});
+
 function renderMovies() {
   const query = searchInput.value.trim().toLowerCase();
-  const filtered = query
-    ? allMovies.filter((m) => m.movie_name.toLowerCase().startsWith(query))
-    : allMovies;
+
+  const filtered = allMovies.filter((m) => {
+    const matchesTitle = !query || m.movie_name.toLowerCase().startsWith(query);
+    const matchesAge = matchesAgeFilter(m);
+    return matchesTitle && matchesAge;
+  });
 
   list.replaceChildren(...filtered.map(renderCard));
 

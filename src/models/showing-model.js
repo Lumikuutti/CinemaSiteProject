@@ -24,6 +24,7 @@ export async function getAllShowings() {
        sh.showing_date,
        sh.showing_max_tickets,
        GREATEST(0, sh.showing_max_tickets - COUNT(o.order_id)) AS showing_available_tickets,
+       COUNT(o.order_id) AS tickets_sold,
        sh.movie_id,
        sh.movie_ticket_price,
        m.movie_name,
@@ -51,6 +52,7 @@ export async function getShowingById(id) {
        sh.showing_date,
        sh.showing_max_tickets,
        GREATEST(0, sh.showing_max_tickets - COUNT(o.order_id)) AS showing_available_tickets,
+       COUNT(o.order_id) AS tickets_sold,
        sh.movie_id,
        sh.movie_ticket_price,
        m.movie_name,
@@ -78,7 +80,10 @@ export async function createShowing(s) {
   );
   if (!screens[0]) return null;
 
-  const maxTickets = screens[0].seats_max;
+  // Optional per-showing limit (from the orders branch), never above the screen's seat count
+  const requested = Number(s.showing_max_tickets);
+  const seats = screens[0].seats_max;
+  const maxTickets = Number.isInteger(requested) && requested > 0 ? Math.min(requested, seats) : seats;
 
   const [result] = await pool.query(
     `INSERT INTO Showings
@@ -107,11 +112,14 @@ export async function updateShowing(id, s) {
   if (!currentRows[0]) return false;
 
   const soldTickets = Number(currentRows[0].sold_tickets);
-  const newMaxTickets = screens[0].seats_max;
+  // Optional per-showing limit (from the orders branch), never above the screen's seat count
+  const requested = Number(s.showing_max_tickets);
+  const seats = screens[0].seats_max;
+  const newMaxTickets = Number.isInteger(requested) && requested > 0 ? Math.min(requested, seats) : seats;
 
   if (newMaxTickets < soldTickets) {
-    const err = new Error(`Cannot switch to a screen with ${newMaxTickets} seats because ${soldTickets} tickets are already sold.`);
-    err.code = 'SCREEN_TOO_SMALL';
+    const err = new Error(`Cannot set the limit to ${newMaxTickets} tickets because ${soldTickets} tickets are already sold.`);
+    err.code = 'CAPACITY_TOO_SMALL';
     throw err;
   }
 

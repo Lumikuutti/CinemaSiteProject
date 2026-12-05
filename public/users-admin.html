@@ -9,19 +9,14 @@
   <body>
     <div id="header">
       <div id="nav">
-        <div id="logo"></div>
-        <a href="home-admin.html">Home</a>
-        <a href="movies-admin.html">Movies</a>
-        <a href="showings-admin.html">Showings</a>
-        <a href="users-admin.html">Users</a>
-        <a href="orders-admin.html">Orders</a>
+        <a href="admin-tools.html">
+          <button type="button">Exit</button>
+        </a>
 
-        <div class="login-logout">
-          <button id="login-open-btn" type="button">Login</button>
-          <button id="register-open-btn" type="button">Register</button>
-          <span id="nav-username" hidden></span>
-          <button id="logout-btn" type="button" hidden>Logout</button>
-        </div>
+        <button id="login-open-btn" type="button">Login</button>
+        <button id="register-open-btn" type="button" hidden>Register</button>
+        <span id="nav-username" hidden></span>
+        <button id="logout-btn" type="button" hidden>Logout</button>
       </div>
       <div id="banner"></div>
     </div>
@@ -59,9 +54,9 @@
           <input
             name="email"
             type="email"
-            placeholder="name@metropolia.fi"
-            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
-            title="Email must end with @metropolia.fi"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
             required
           />
         </label><br />
@@ -159,9 +154,9 @@
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="name@metropolia.fi"
-            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
-            title="Email must end with @metropolia.fi"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
             required
           />
         </div>

@@ -30,6 +30,29 @@
       <div id="search">
         <label for="movie-search">Search movies</label>
         <input id="movie-search" type="search" placeholder="Search by title..." />
+
+        <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
+          <label>
+            <input type="radio" name="age-filter" value="all" checked />
+            All
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="0-6" />
+            0–6 (Young Children)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="7-13" />
+            7–13 (Children)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="14-17" />
+            14–17 (Teens)
+          </label>
+          <label>
+            <input type="radio" name="age-filter" value="18+" />
+            18+ (Adults)
+          </label>
+        </div>
       </div>
 
       <div id="movie-list"></div>
@@ -113,9 +136,9 @@
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="name@metropolia.fi"
-            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
-            title="Email must end with @metropolia.fi"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
             required
           />
         </div>

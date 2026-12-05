@@ -11,6 +11,7 @@ const message = document.getElementById('message');
 const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
 const cancelBtn = document.getElementById('cancel-btn');
+const maxTicketsLabel = document.getElementById('max-tickets-label');
 
 let editingId = null;
 let allScreens = [];
@@ -64,7 +65,7 @@ function renderRow(s) {
     cell(s.venue_name),
     cell(s.screen_name),
     cell(formatDateForDisplay(s.showing_date)),
-    cell(`${ticketsLeft} / ${s.seats_max}`),
+    cell(`${ticketsLeft} / ${s.showing_max_tickets}`),
     cell(s.movie_ticket_price),
     actionTd
   );

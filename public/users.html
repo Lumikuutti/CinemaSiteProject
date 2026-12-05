@@ -25,7 +25,112 @@
       <div id="banner"></div>
     </div>
 
-    <div class="main"></div>
+    <div class="main">
+      <h1>Profile</h1>
+      <p id="message" role="status"></p>
+
+      <div id="profile" hidden>
+        <div>
+          <img id="profile-avatar" alt="User avatar" width="120" height="120" hidden />
+          <p id="no-avatar">No avatar uploaded yet.</p>
+          <p><strong>Username:</strong> <span id="profile-username"></span></p>
+          <p><strong>Email:</strong> <span id="profile-email"></span></p>
+        </div>
+
+        <h2>Edit profile</h2>
+        <p><small><span aria-hidden="true">*</span> Required field</small></p>
+
+        <form id="profile-form">
+          <div>
+            <label for="edit-username">Username <span aria-hidden="true">*</span></label>
+            <input
+              id="edit-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="3–50 characters"
+              minlength="3"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="edit-email">Email <span aria-hidden="true">*</span></label>
+            <input
+              id="edit-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.fi / .com"
+              pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+              title="Email must contain @ and end with .fi or .com"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="edit-password">New Password</label>
+            <input
+              id="edit-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              aria-describedby="edit-password-rules"
+              minlength="8"
+            />
+            <br />
+            <small id="edit-password-rules">
+              Leave blank to keep current password. Otherwise at least 8 characters, including at least one number and one special character.
+            </small>
+          </div>
+
+          <div>
+            <label for="edit-password-confirm">Confirm New Password</label>
+            <input
+              id="edit-password-confirm"
+              name="password-confirm"
+              type="password"
+              autocomplete="new-password"
+            />
+          </div>
+
+          <div>
+            Avatar
+            <input
+              id="avatar-input"
+              name="user_avatar"
+              type="file"
+              accept="image/png, image/jpeg, image/webp"
+              hidden
+            />
+            <button type="button" id="avatar-btn">Choose image...</button>
+            <span id="avatar-name">No file chosen</span>
+          </div>
+
+          <button type="submit">Save changes</button>
+          <p id="edit-message" role="status"></p>
+        </form>
+
+        <h2>My orders</h2>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Movie</th>
+              <th>Showing</th>
+              <th>Venue</th>
+              <th>Price</th>
+              <th>Ordered</th>
+            </tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+        <p id="orders-empty" hidden>
+          You have no orders yet. <a href="showings.html">Browse showings</a>.
+        </p>
+      </div>
+    </div>
 
     <dialog id="login">
       <div>
@@ -93,9 +198,9 @@
             name="email"
             type="email"
             autocomplete="email"
-            placeholder="name@metropolia.fi"
-            pattern="^[a-zA-Z0-9._%+-]+@metropolia\.fi$"
-            title="Email must end with @metropolia.fi"
+            placeholder="name@example.fi / .com"
+            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
+            title="Email must contain @ and end with .fi or .com"
             required
           />
         </div>

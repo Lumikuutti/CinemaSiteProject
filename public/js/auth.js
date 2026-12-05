@@ -47,61 +47,43 @@ function isAdmin() {
   return Boolean(user && user.user_role === 'admin' && user.token);
 }
 
+function isAdminPageCheck() {
+  return (
+    window.location.pathname.includes('-admin') ||
+    window.location.pathname.includes('admin-tools')
+  );
+}
+
 function renderAdminMenu() {
   if (!nav) return;
 
-  const existing = document.getElementById('admin-tools-menu');
-  if (!isAdmin()) {
+  const existing = document.getElementById('admin-tools-btn');
+
+  // Näytetään "Admin Tools" -nappi vain julkisilla sivuilla admin-käyttäjälle
+  if (!isAdmin() || isAdminPageCheck()) {
     if (existing) existing.remove();
     return;
   }
 
   if (existing) return;
 
-  const details = document.createElement('details');
-  details.id = 'admin-tools-menu';
-
-  const summary = document.createElement('summary');
-  summary.textContent = 'Admin Tools';
-
-  const list = document.createElement('ul');
-  const adminLinks = [
-    { href: 'movies-admin.html', label: 'Manage Movies' },
-    { href: 'showings-admin.html', label: 'Manage Showings' },
-    { href: 'users-admin.html', label: 'Manage Users' },
-    { href: 'orders-admin.html', label: 'Manage Orders' },
-  ];
-
-  for (const item of adminLinks) {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = item.href;
-    a.textContent = item.label;
-    li.appendChild(a);
-    list.appendChild(li);
-  }
-
-  details.append(summary, list);
+  const link = document.createElement('a');
+  link.id = 'admin-tools-btn';
+  link.href = 'admin-tools.html';
+  link.textContent = 'Admin Tools';
 
   if (navUsername) {
-    nav.insertBefore(details, navUsername);
+    nav.insertBefore(link, navUsername);
   } else if (loginOpenBtn) {
-    nav.insertBefore(details, loginOpenBtn);
+    nav.insertBefore(link, loginOpenBtn);
   } else {
-    nav.appendChild(details);
+    nav.appendChild(link);
   }
 }
 
-document.addEventListener('click', (event) => {
-  const menu = document.getElementById('admin-tools-menu');
-  if (menu && menu.open && !menu.contains(event.target)) {
-    menu.open = false;
-  }
-});
-
 function updateAuthUI() {
   const user = getLoggedInUser();
-  const isAdminPage = window.location.pathname.includes('-admin');
+  const isAdminPage = isAdminPageCheck();
 
   if (user) {
     if (loginOpenBtn) loginOpenBtn.hidden = true;
@@ -187,8 +169,7 @@ if (loginForm) {
         return;
       }
 
-      const isAdminPage = window.location.pathname.includes('-admin');
-      if (isAdminPage && data.user_role !== 'admin') {
+      if (isAdminPageCheck() && data.user_role !== 'admin') {
         loginMessage.textContent = 'Admin privileges required.';
         return;
       }
@@ -224,8 +205,9 @@ if (registerForm) {
       return;
     }
 
-    if (!email.toLowerCase().endsWith('@metropolia.fi')) {
-      registerMessage.textContent = 'Email must end with @metropolia.fi.';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
+    if (!emailRegex.test(email)) {
+      registerMessage.textContent = 'Email must contain @ and end with .fi or .com.';
       return;
     }
 
