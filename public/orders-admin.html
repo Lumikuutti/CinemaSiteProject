@@ -3,21 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/home.css" />
     <title>Manage Orders</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
+        <div id="logo"></div>
         <a href="index.html">Home</a>
         <a href="movies-admin.html">Movies</a>
         <a href="showings-admin.html">Showings</a>
         <a href="users-admin.html">Users</a>
         <a href="orders-admin.html">Orders</a>
 
-        <button id="login-open-btn" type="button">Login</button>
-        <button id="register-open-btn" type="button">Register</button>
-        <span id="nav-username" hidden></span>
-        <button id="logout-btn" type="button" hidden>Logout</button>
+        <div class="login-logout">
+          <button id="login-open-btn" type="button">Login</button>
+          <button id="register-open-btn" type="button">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden>Logout</button>
+        </div>
       </div>
       <div id="banner"></div>
     </div>
@@ -31,7 +35,7 @@
     <dialog id="login">
       <div>
         <h2>Login</h2>
-        <button id="close-login" type="button" aria-label="Close">&times;</button>
+        <button class="close-btn" id="close-login" type="button" aria-label="Close">&times;</button>
       </div>
 
       <form id="login-form">
@@ -59,7 +63,7 @@
           />
         </div>
 
-        <button type="submit">Log in</button>
+        <button class="submit-btn" type="submit">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
@@ -67,7 +71,7 @@
     <dialog id="register">
       <div>
         <h2>Register</h2>
-        <button id="close-register" type="button" aria-label="Close">&times;</button>
+        <button class="close-btn"  id="close-register" type="button" aria-label="Close">&times;</button>
       </div>
 
       <p><small><span aria-hidden="true">*</span> Required field</small></p>
@@ -129,7 +133,7 @@
           />
         </div>
 
-        <button type="submit">Create account</button>
+        <button class="submit-btn" type="submit">Create account</button>
         <p id="register-message" role="status"></p>
       </form>
     </dialog>
