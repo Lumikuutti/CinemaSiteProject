@@ -13,6 +13,10 @@ const message = document.getElementById('message');
 const ordersMessage = document.getElementById('orders-message');
 const ordersList = document.getElementById('orders-list');
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function show(text) {
   message.textContent = text;
 }
@@ -23,37 +27,37 @@ async function loadAvailability() {
   const a = await res.json();
 
   if (a.remaining > 0) {
-    seatsLeft.textContent = `Seats left: ${a.remaining} / ${a.max_tickets}`;
+    seatsLeft.textContent = `${tr('orders.seatsLeft', 'Seats left')}: ${a.remaining} / ${a.max_tickets}`;
     orderBtn.disabled = false;
   } else {
-    seatsLeft.textContent = 'Sold out';
+    seatsLeft.textContent = tr('orders.soldOut', 'Sold out');
     orderBtn.disabled = true;
   }
 }
 
 async function loadShowing() {
   if (!showingId) {
-    show('No showing selected. Pick one from the showings page.');
+    show(tr('orders.noneSelected', 'No showing selected. Pick one from the showings page.'));
     return;
   }
 
   try {
     const res = await fetch(`/api/showings/${showingId}`);
     if (!res.ok) {
-      show('Showing not found.');
+      show(tr('orders.notFound', 'Showing not found.'));
       return;
     }
     const s = await res.json();
 
     movieName.textContent = s.movie_name;
-    showingDate.textContent = `When: ${new Date(s.showing_date).toLocaleString('fi-FI')}`;
-    showingVenue.textContent = `Where: ${s.venue_name}, ${s.city} (${s.screen_name})`;
-    showingPrice.textContent = `Price: ${Number(s.movie_ticket_price).toFixed(2)} €`;
+    showingDate.textContent = `${tr('orders.when', 'When')}: ${new Date(s.showing_date).toLocaleString('fi-FI')}`;
+    showingVenue.textContent = `${tr('orders.where', 'Where')}: ${s.venue_name}, ${s.city} (${s.screen_name})`;
+    showingPrice.textContent = `${tr('orders.price', 'Price')}: ${Number(s.movie_ticket_price).toFixed(2)} €`;
 
     await loadAvailability();
     info.hidden = false;
   } catch {
-    show('Could not load the showing. Check that the server is running.');
+    show(tr('orders.loadShowingError', 'Could not load the showing. Check that the server is running.'));
   }
 }
 
@@ -61,7 +65,7 @@ async function loadMyOrders() {
   const user = getLoggedInUser();
   if (!user) {
     ordersList.replaceChildren();
-    ordersMessage.textContent = 'Log in to view your orders.';
+    ordersMessage.textContent = tr('orders.loginToView', 'Log in to view your orders.');
     return;
   }
 
@@ -74,7 +78,7 @@ async function loadMyOrders() {
 
     if (orders.length === 0) {
       ordersList.replaceChildren();
-      ordersMessage.textContent = 'You have no orders yet.';
+      ordersMessage.textContent = tr('orders.noOrders', 'You have no orders yet.');
       return;
     }
 
@@ -85,7 +89,15 @@ async function loadMyOrders() {
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    for (const title of ['Order #', 'Movie', 'Time', 'Venue', 'Screen', 'Price (€)']) {
+    const headers = [
+      tr('orders.colOrder', 'Order #'),
+      tr('orders.colMovie', 'Movie'),
+      tr('orders.colTime', 'Time'),
+      tr('orders.colVenue', 'Venue'),
+      tr('orders.colScreen', 'Screen'),
+      tr('orders.colPrice', 'Price (€)'),
+    ];
+    for (const title of headers) {
       const th = document.createElement('th');
       th.textContent = title;
       headRow.append(th);
@@ -94,7 +106,7 @@ async function loadMyOrders() {
 
     const tbody = document.createElement('tbody');
     for (const o of orders) {
-      const tr = document.createElement('tr');
+      const trEl = document.createElement('tr');
       for (const val of [
         o.order_id,
         o.movie_name,
@@ -105,28 +117,28 @@ async function loadMyOrders() {
       ]) {
         const td = document.createElement('td');
         td.textContent = val;
-        tr.append(td);
+        trEl.append(td);
       }
-      tbody.append(tr);
+      tbody.append(trEl);
     }
 
     table.append(thead, tbody);
     ordersList.replaceChildren(table);
   } catch {
     ordersList.replaceChildren();
-    ordersMessage.textContent = 'Could not load orders.';
+    ordersMessage.textContent = tr('orders.loadOrdersError', 'Could not load orders.');
   }
 }
 
 orderBtn.addEventListener('click', async () => {
   const user = getLoggedInUser();
   if (!user || !user.token) {
-    show('Please log in before ordering.');
+    show(tr('orders.loginBeforeOrder', 'Please log in before ordering.'));
     return;
   }
 
   orderBtn.disabled = true;
-  show('Placing order...');
+  show(tr('orders.placing', 'Placing order...'));
 
   try {
     const res = await fetch('/api/orders', {
@@ -136,16 +148,16 @@ orderBtn.addEventListener('click', async () => {
     });
 
     if (res.ok) {
-      show('Order placed!');
+      show(tr('orders.placed', 'Order placed!'));
       await loadMyOrders();
     } else if (res.status === 401) {
-      show('Your login has expired. Please log in again.');
+      show(tr('orders.loginExpired', 'Your login has expired. Please log in again.'));
     } else {
       const err = await res.json().catch(() => ({}));
-      show(err.error || 'Could not place the order.');
+      show(err.error || tr('orders.placeError', 'Could not place the order.'));
     }
   } catch {
-    show('Network error. Please try again.');
+    show(tr('auth.networkError', 'Network error. Please try again.'));
   }
 
   try {
@@ -154,6 +166,10 @@ orderBtn.addEventListener('click', async () => {
 });
 
 window.addEventListener('auth-changed', loadMyOrders);
+window.addEventListener('language-changed', () => {
+  loadShowing();
+  loadMyOrders();
+});
 
 loadShowing();
 loadMyOrders();

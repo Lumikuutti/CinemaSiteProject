@@ -18,6 +18,10 @@ const avatarBtn = document.getElementById('avatar-btn');
 const avatarName = document.getElementById('avatar-name');
 const editMessage = document.getElementById('edit-message');
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function show(text) {
   message.textContent = text;
 }
@@ -49,8 +53,8 @@ function fillProfileData(user) {
 }
 
 function renderOrder(o) {
-  const tr = document.createElement('tr');
-  tr.append(
+  const trEl = document.createElement('tr');
+  trEl.append(
     cell(o.order_id),
     cell(o.movie_name),
     cell(new Date(o.showing_date).toLocaleString('fi-FI')),
@@ -58,14 +62,14 @@ function renderOrder(o) {
     cell(`${Number(o.movie_ticket_price).toFixed(2)} €`),
     cell(new Date(o.created_at).toLocaleDateString('fi-FI'))
   );
-  return tr;
+  return trEl;
 }
 
 avatarBtn.addEventListener('click', () => avatarInput.click());
 
 avatarInput.addEventListener('change', () => {
   const file = avatarInput.files[0];
-  avatarName.textContent = file ? file.name : 'No file chosen';
+  avatarName.textContent = file ? file.name : tr('common.noFileChosen', 'No file chosen');
   if (file) {
     profileAvatar.src = URL.createObjectURL(file);
     profileAvatar.hidden = false;
@@ -77,7 +81,7 @@ async function loadProfile() {
   const user = getLoggedInUser();
   if (!user || !user.token) {
     profile.hidden = true;
-    show('Please log in to see your profile and orders.');
+    show(tr('profile.loginRequired', 'Please log in to see your profile and orders.'));
     return;
   }
 
@@ -92,7 +96,7 @@ async function loadProfile() {
 
     if (userRes.status === 401) {
       profile.hidden = true;
-      show('Your login has expired. Please log in again.');
+      show(tr('orders.loginExpired', 'Your login has expired. Please log in again.'));
       return;
     }
 
@@ -113,7 +117,7 @@ async function loadProfile() {
     rows.replaceChildren(...orders.map(renderOrder));
     ordersEmpty.hidden = orders.length > 0;
   } catch {
-    show('Could not load your profile data. Check that the server is running.');
+    show(tr('profile.loadError', 'Could not load your profile data. Check that the server is running.'));
   }
 }
 
@@ -123,7 +127,7 @@ profileForm.addEventListener('submit', async (event) => {
 
   const user = getLoggedInUser();
   if (!user || !user.token) {
-    editMessage.textContent = 'Please log in first.';
+    editMessage.textContent = tr('profile.loginFirst', 'Please log in first.');
     return;
   }
 
@@ -133,18 +137,18 @@ profileForm.addEventListener('submit', async (event) => {
   const confirmPassword = editPasswordConfirm.value;
 
   if (!username || !email) {
-    editMessage.textContent = 'Username and email are required.';
+    editMessage.textContent = tr('profile.usernameEmailReq', 'Username and email are required.');
     return;
   }
 
   if (username.length < 3 || username.length > 50) {
-    editMessage.textContent = 'Username must be 3–50 characters long.';
+    editMessage.textContent = tr('auth.usernameLength', 'Username must be 3–50 characters long.');
     return;
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
   if (!emailRegex.test(email)) {
-    editMessage.textContent = 'Email must contain @ and end with .fi or .com.';
+    editMessage.textContent = tr('auth.emailFormat', 'Email must contain @ and end with .fi or .com.');
     return;
   }
 
@@ -153,13 +157,15 @@ profileForm.addEventListener('submit', async (event) => {
     const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
 
     if (password.length < 8 || !hasNumber || !hasSpecialChar) {
-      editMessage.textContent =
-        'Password must be at least 8 characters and include a number and a special character.';
+      editMessage.textContent = tr(
+        'auth.passwordFormat',
+        'Password must be at least 8 characters and include a number and a special character.'
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      editMessage.textContent = 'Passwords do not match.';
+      editMessage.textContent = tr('auth.passwordMismatch', 'Passwords do not match.');
       return;
     }
   }
@@ -174,7 +180,7 @@ profileForm.addEventListener('submit', async (event) => {
     formData.append('user_avatar', avatarInput.files[0]);
   }
 
-  editMessage.textContent = 'Saving changes...';
+  editMessage.textContent = tr('profile.saving', 'Saving changes...');
 
   try {
     const res = await fetch(`/api/users/${user.user_id}`, {
@@ -186,7 +192,7 @@ profileForm.addEventListener('submit', async (event) => {
     const data = await res.json();
 
     if (!res.ok) {
-      editMessage.textContent = data.error || 'Could not update profile.';
+      editMessage.textContent = data.error || tr('profile.updateError', 'Could not update profile.');
       return;
     }
 
@@ -196,16 +202,17 @@ profileForm.addEventListener('submit', async (event) => {
     editPassword.value = '';
     editPasswordConfirm.value = '';
     avatarInput.value = '';
-    avatarName.textContent = 'No file chosen';
+    avatarName.textContent = tr('common.noFileChosen', 'No file chosen');
 
     fillProfileData(updatedLocalUser);
     updateAuthUI();
-    editMessage.textContent = 'Profile updated.';
+    editMessage.textContent = tr('profile.updated', 'Profile updated.');
   } catch {
-    editMessage.textContent = 'Network error. Please try again.';
+    editMessage.textContent = tr('auth.networkError', 'Network error. Please try again.');
   }
 });
 
 window.addEventListener('auth-changed', loadProfile);
+window.addEventListener('language-changed', loadProfile);
 
 loadProfile();

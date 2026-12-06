@@ -14,19 +14,40 @@ const dialogClose = document.getElementById('dialog-close');
 let allMovies = [];
 let selectedAge = 'all';
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function renderCard(m) {
   const card = document.createElement('button');
   card.type = 'button';
+  card.className = 'card movie-card';
 
   const img = document.createElement('img');
   img.src = m.movie_poster;
-  img.alt = '';
-  img.width = 150;
+  img.alt = m.movie_name;
 
-  const name = document.createElement('span');
-  name.textContent = m.movie_name;
+  const title = document.createElement('h3');
+  title.className = 'card-title';
+  title.textContent = m.movie_name;
 
-  card.append(img, document.createElement('br'), name);
+  const meta = document.createElement('p');
+  meta.className = 'card-meta';
+  const ageText =
+    m.movie_age_rating != null
+      ? `${tr('home.agePrefix', 'Age')} ${m.movie_age_rating}`
+      : tr('home.notRated', 'Not rated');
+  meta.textContent = `${m.movie_genres || ''} • ${m.movie_length} min • ${ageText}`;
+
+  const desc = document.createElement('p');
+  desc.className = 'card-desc';
+  desc.textContent = m.movie_desc || tr('home.noDesc', 'No description available.');
+
+  const details = document.createElement('div');
+  details.className = 'card-details';
+  details.append(meta, desc);
+
+  card.append(img, title, details);
   card.addEventListener('click', () => openDialog(m));
   return card;
 }
@@ -42,15 +63,18 @@ function addInfo(label, value) {
 function openDialog(m) {
   dialogTitle.textContent = m.movie_name;
   dialogPoster.src = m.movie_poster;
-  dialogPoster.alt = 'Poster of ' + m.movie_name;
+  dialogPoster.alt = `${tr('home.posterOf', 'Poster of')} ${m.movie_name}`;
 
   dialogInfo.replaceChildren();
-  addInfo('Director', m.movie_director);
-  addInfo('Genres', m.movie_genres);
-  addInfo('Length', m.movie_length + ' min');
-  addInfo('Age rating', m.movie_age_rating != null ? m.movie_age_rating : 'Not rated');
+  addInfo(tr('home.director', 'Director'), m.movie_director);
+  addInfo(tr('home.genres', 'Genres'), m.movie_genres);
+  addInfo(tr('home.length', 'Length'), `${m.movie_length} min`);
+  addInfo(
+    tr('home.ageRating', 'Age rating'),
+    m.movie_age_rating != null ? m.movie_age_rating : tr('home.notRated', 'Not rated')
+  );
 
-  dialogDesc.textContent = m.movie_desc || 'No description available.';
+  dialogDesc.textContent = m.movie_desc || tr('home.noDesc', 'No description available.');
   dialogShowingsLink.href = `showings.html?movie_id=${encodeURIComponent(m.movie_id)}`;
 
   movieDialog.showModal();
@@ -89,9 +113,9 @@ function renderMovies() {
   list.replaceChildren(...filtered.map(renderCard));
 
   if (allMovies.length === 0) {
-    message.textContent = 'No movies yet.';
+    message.textContent = tr('home.noMovies', 'No movies yet.');
   } else if (filtered.length === 0) {
-    message.textContent = 'No matching movies.';
+    message.textContent = tr('home.noMatchingMovies', 'No matching movies.');
   } else {
     message.textContent = '';
   }
@@ -107,8 +131,10 @@ async function loadMovies() {
     allMovies = await res.json();
     renderMovies();
   } catch {
-    message.textContent = 'Could not load movies.';
+    message.textContent = tr('home.loadError', 'Could not load movies.');
   }
 }
+
+window.addEventListener('language-changed', renderMovies);
 
 loadMovies();

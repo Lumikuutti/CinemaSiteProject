@@ -21,6 +21,10 @@ const registerForm = document.getElementById('register-form');
 const loginMessage = document.getElementById('login-message');
 const registerMessage = document.getElementById('register-message');
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function getLoggedInUser() {
   const saved = localStorage.getItem('user');
   if (!saved) return null;
@@ -59,25 +63,28 @@ function renderAdminMenu() {
 
   const existing = document.getElementById('admin-tools-btn');
 
-  // Näytetään "Admin Tools" -nappi vain julkisilla sivuilla admin-käyttäjälle
   if (!isAdmin() || isAdminPageCheck()) {
     if (existing) existing.remove();
     return;
   }
 
-  if (existing) return;
+  if (existing) {
+    existing.textContent = tr('nav.adminTools', 'Admin Tools');
+    return;
+  }
 
   const link = document.createElement('a');
   link.id = 'admin-tools-btn';
   link.href = 'admin-tools.html';
-  link.textContent = 'Admin Tools';
+  link.textContent = tr('nav.adminTools', 'Admin Tools');
 
-  if (navUsername) {
-    nav.insertBefore(link, navUsername);
-  } else if (loginOpenBtn) {
-    nav.insertBefore(link, loginOpenBtn);
+  if (navUsername && navUsername.parentNode) {
+    navUsername.parentNode.insertBefore(link, navUsername);
+  } else if (loginOpenBtn && loginOpenBtn.parentNode) {
+    loginOpenBtn.parentNode.insertBefore(link, loginOpenBtn);
   } else {
-    nav.appendChild(link);
+    const linksContainer = nav.querySelector('.links') || nav;
+    linksContainer.appendChild(link);
   }
 }
 
@@ -92,9 +99,10 @@ function updateAuthUI() {
     if (logoutBtn) logoutBtn.hidden = false;
     if (navUsername) {
       navUsername.hidden = false;
+      const prefix = tr('nav.loggedInAs', 'Logged in as');
       navUsername.textContent = isAdminPage
-        ? `Logged in as ${user.username} (${user.user_role})`
-        : `Logged in as ${user.username}`;
+        ? `${prefix} ${user.username} (${user.user_role})`
+        : `${prefix} ${user.username}`;
     }
   } else {
     if (loginOpenBtn) loginOpenBtn.hidden = false;
@@ -150,7 +158,7 @@ if (closeRegisterBtn && registerDialog) {
 if (loginForm) {
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    loginMessage.textContent = 'Logging in...';
+    loginMessage.textContent = tr('auth.loggingIn', 'Logging in...');
 
     const username = document.getElementById('login-username').value.trim();
     const password = document.getElementById('login-password').value;
@@ -165,12 +173,12 @@ if (loginForm) {
       const data = await res.json();
 
       if (!res.ok) {
-        loginMessage.textContent = data.error || 'Login failed.';
+        loginMessage.textContent = data.error || tr('auth.loginFailed', 'Login failed.');
         return;
       }
 
       if (isAdminPageCheck() && data.user_role !== 'admin') {
-        loginMessage.textContent = 'Admin privileges required.';
+        loginMessage.textContent = tr('auth.adminRequired', 'Admin privileges required.');
         return;
       }
 
@@ -181,7 +189,7 @@ if (loginForm) {
       loginDialog.close();
       window.dispatchEvent(new Event('auth-changed'));
     } catch {
-      loginMessage.textContent = 'Network error. Please try again.';
+      loginMessage.textContent = tr('auth.networkError', 'Network error. Please try again.');
     }
   });
 }
@@ -196,18 +204,18 @@ if (registerForm) {
     const confirmPassword = document.getElementById('register-password-confirm').value;
 
     if (!username || !email || !password || !confirmPassword) {
-      registerMessage.textContent = 'Please fill in all required fields.';
+      registerMessage.textContent = tr('auth.fillRequired', 'Please fill in all required fields.');
       return;
     }
 
     if (username.length < 3 || username.length > 50) {
-      registerMessage.textContent = 'Username must be 3–50 characters long.';
+      registerMessage.textContent = tr('auth.usernameLength', 'Username must be 3–50 characters long.');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
     if (!emailRegex.test(email)) {
-      registerMessage.textContent = 'Email must contain @ and end with .fi or .com.';
+      registerMessage.textContent = tr('auth.emailFormat', 'Email must contain @ and end with .fi or .com.');
       return;
     }
 
@@ -215,17 +223,19 @@ if (registerForm) {
     const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
 
     if (password.length < 8 || !hasNumber || !hasSpecialChar) {
-      registerMessage.textContent =
-        'Password must be at least 8 characters and include a number and a special character.';
+      registerMessage.textContent = tr(
+        'auth.passwordFormat',
+        'Password must be at least 8 characters and include a number and a special character.'
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      registerMessage.textContent = 'Passwords do not match.';
+      registerMessage.textContent = tr('auth.passwordMismatch', 'Passwords do not match.');
       return;
     }
 
-    registerMessage.textContent = 'Creating account...';
+    registerMessage.textContent = tr('auth.creatingAccount', 'Creating account...');
 
     try {
       const res = await fetch(AUTH_API, {
@@ -242,7 +252,7 @@ if (registerForm) {
       const data = await res.json();
 
       if (!res.ok) {
-        registerMessage.textContent = data.error || 'Registration failed.';
+        registerMessage.textContent = data.error || tr('auth.registerFailed', 'Registration failed.');
         return;
       }
 
@@ -253,7 +263,7 @@ if (registerForm) {
       registerDialog.close();
       window.dispatchEvent(new Event('auth-changed'));
     } catch {
-      registerMessage.textContent = 'Network error. Please try again.';
+      registerMessage.textContent = tr('auth.networkError', 'Network error. Please try again.');
     }
   });
 }
@@ -265,5 +275,7 @@ if (logoutBtn) {
     window.dispatchEvent(new Event('auth-changed'));
   });
 }
+
+window.addEventListener('language-changed', updateAuthUI);
 
 updateAuthUI();

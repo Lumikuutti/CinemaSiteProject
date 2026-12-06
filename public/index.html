@@ -3,121 +3,127 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Home</title>
+    <link rel="stylesheet" href="css/home-test.css" />
+    <title data-i18n="home.title">Home</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
-        <a href="index.html">Home</a>
-        <a href="showings.html">Showings</a>
-        <a href="orders.html">Orders</a>
-        <a href="users.html" id="profile-link" hidden>Profile</a>
-
-        <button id="login-open-btn" type="button">Login</button>
-        <button id="register-open-btn" type="button">Register</button>
-        <span id="nav-username" hidden></span>
-        <button id="logout-btn" type="button" hidden>Logout</button>
+        <div id="logo"></div>
+        <div class="links">
+          <a href="index.html" class="active-page" data-i18n="nav.home">Home</a>
+          <a href="showings.html" data-i18n="nav.showings">Showings</a>
+          <a href="orders.html" data-i18n="nav.orders">Orders</a>
+          <a href="users.html" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
+        </div>
+        <div class="login-logout">
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+        </div>
       </div>
       <div id="banner"></div>
     </div>
 
     <div class="main">
       <div id="search">
-        <label for="movie-search">Search movies</label>
-        <input id="movie-search" type="search" placeholder="Search by title..." />
-
-        <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
-          <label>
-            <input type="radio" name="age-filter" value="all" checked />
-            All
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="0-6" />
-            0–6 (Young Children)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="7-13" />
-            7–13 (Children)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="14-17" />
-            14–17 (Teens)
-          </label>
-          <label>
-            <input type="radio" name="age-filter" value="18+" />
-            18+ (Adults)
-          </label>
-        </div>
+        <label for="movie-search" data-i18n="home.searchLabel">Search movies</label>
+        <input id="movie-search" type="search" placeholder="Search by title..." data-i18n-placeholder="home.searchPlaceholder" />
       </div>
-
+      <div id="age-filters" role="radiogroup" aria-label="Age rating filter">
+        <label>
+          <input type="radio" name="age-filter" value="all" checked />
+          <span data-i18n="home.ageAll">All</span>
+        </label>
+        <label>
+          <input type="radio" name="age-filter" value="0-6" />
+          <span data-i18n="home.age0_6">0–6 (Young Children)</span>
+        </label>
+        <label>
+          <input type="radio" name="age-filter" value="7-13" />
+          <span data-i18n="home.age7_13">7–13 (Children)</span>
+        </label>
+        <label>
+          <input type="radio" name="age-filter" value="14-17" />
+          <span data-i18n="home.age14_17">14–17 (Teens)</span>
+        </label>
+        <label>
+          <input type="radio" name="age-filter" value="18+" />
+          <span data-i18n="home.age18">18+ (Adults)</span>
+        </label>
+      </div>
       <div id="movie-list"></div>
       <p id="message" role="status"></p>
-      <div id="random-movies"></div>
-      <div id="random-shows"></div>
     </div>
 
-    <dialog id="movie-dialog">
+    <dialog class="movie-showing-dialog" id="movie-dialog">
       <h2 id="dialog-title"></h2>
-      <img id="dialog-poster" alt="" width="200" />
-      <dl id="dialog-info"></dl>
-      <p id="dialog-desc"></p>
-      <a id="dialog-showings-link" href="showings.html">See Showings</a>
-      <button type="button" id="dialog-close">Close</button>
+      <div>
+        <img id="dialog-poster" alt="" width="200" />
+        <dl class="movie-showing-info" id="dialog-info"></dl>
+        <p id="dialog-desc"></p>
+        <a id="dialog-showings-link" href="showings.html" data-i18n="home.seeShowings">See Showings</a>
+      </div>
+      <button class="close-btn" type="button" id="dialog-close" data-i18n="common.close">Close</button>
     </dialog>
 
     <dialog id="login">
       <div>
-        <h2>Login</h2>
-        <button id="close-login" type="button" aria-label="Close">&times;</button>
+        <h2 data-i18n="auth.loginTitle">Login</h2>
+        <button class="close-btn" id="close-login" type="button" aria-label="Close">&times;</button>
       </div>
 
       <form id="login-form">
         <div>
-          <label for="login-username">Username</label>
+          <label for="login-username" data-i18n="auth.username">Username</label>
           <input
             id="login-username"
             name="username"
             type="text"
             autocomplete="username"
             placeholder="Username"
+            data-i18n-placeholder="auth.username"
             required
           />
         </div>
 
         <div>
-          <label for="login-password">Password</label>
+          <label for="login-password" data-i18n="auth.password">Password</label>
           <input
             id="login-password"
             name="password"
             type="password"
             autocomplete="current-password"
             placeholder="Password"
+            data-i18n-placeholder="auth.password"
             required
           />
         </div>
 
-        <button type="submit">Log in</button>
+        <button class="submit-btn" type="submit" data-i18n="auth.logInBtn">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
 
     <dialog id="register">
       <div>
-        <h2>Register</h2>
-        <button id="close-register" type="button" aria-label="Close">&times;</button>
+        <h2 data-i18n="auth.registerTitle">Register</h2>
+        <button class="close-btn" id="close-register" type="button" aria-label="Close">&times;</button>
       </div>
 
-      <p><small><span aria-hidden="true">*</span> Required field</small></p>
+      <p><small><span aria-hidden="true">*</span> <span data-i18n="common.requiredField">Required field</span></small></p>
 
-      <form id="register-form">
+      <form class="form" id="register-form">
         <div>
-          <label for="register-username">Username <span aria-hidden="true">*</span></label>
+          <label for="register-username"><span data-i18n="auth.username">Username</span> <span aria-hidden="true">*</span></label>
           <input
             id="register-username"
             name="username"
             type="text"
             autocomplete="username"
             placeholder="3–50 characters"
+            data-i18n-placeholder="auth.usernamePlaceholder"
             minlength="3"
             maxlength="50"
             required
@@ -125,21 +131,23 @@
         </div>
 
         <div>
-          <label for="register-email">Email <span aria-hidden="true">*</span></label>
+          <label for="register-email"><span data-i18n="auth.email">Email</span> <span aria-hidden="true">*</span></label>
           <input
             id="register-email"
             name="email"
             type="email"
             autocomplete="email"
             placeholder="name@example.fi / .com"
+            data-i18n-placeholder="auth.emailPlaceholder"
             pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
             title="Email must contain @ and end with .fi or .com"
+            data-i18n-title="auth.emailFormat"
             required
           />
         </div>
 
         <div>
-          <label for="register-password">Password <span aria-hidden="true">*</span></label>
+          <label for="register-password"><span data-i18n="auth.password">Password</span> <span aria-hidden="true">*</span></label>
           <input
             id="register-password"
             name="password"
@@ -150,13 +158,13 @@
             required
           />
           <br />
-          <small id="password-rules">
+          <small id="password-rules" data-i18n="auth.passwordRules">
             At least 8 characters, including at least one number and one special character.
           </small>
         </div>
 
         <div>
-          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
+          <label for="register-password-confirm"><span data-i18n="auth.confirmPassword">Confirm Password</span> <span aria-hidden="true">*</span></label>
           <input
             id="register-password-confirm"
             name="password-confirm"
@@ -166,12 +174,13 @@
           />
         </div>
 
-        <button type="submit">Create account</button>
+        <button class="submit-btn" type="submit" data-i18n="auth.createAccountBtn">Create account</button>
         <p id="register-message" role="status"></p>
       </form>
     </dialog>
 
     <footer></footer>
+    <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/index.js"></script>
   </body>

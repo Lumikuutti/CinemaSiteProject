@@ -3,238 +3,161 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile</title>
+    <link rel="stylesheet" href="css/home-test.css" />
+    <title data-i18n="profile.title">Profile</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
-        <a href="index.html">Home</a>
-        <a href="showings.html">Showings</a>
-        <a href="orders.html">Orders</a>
-        <a href="users.html" id="profile-link" hidden>Profile</a>
-
-        <button id="login-open-btn" type="button">Login</button>
-        <button id="register-open-btn" type="button">Register</button>
-        <span id="nav-username" hidden></span>
-        <button id="logout-btn" type="button" hidden>Logout</button>
+        <div id="logo"></div>
+        <div class="links">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="showings.html" data-i18n="nav.showings">Showings</a>
+          <a href="orders.html" data-i18n="nav.orders">Orders</a>
+          <a href="users.html" id="profile-link" class="active-page" hidden data-i18n="nav.profile">Profile</a>
+        </div>
+        <div class="login-logout">
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+        </div>
       </div>
       <div id="banner"></div>
     </div>
 
     <div class="main">
-      <h1>Profile</h1>
+      <h1 data-i18n="profile.title">Profile</h1>
       <p id="message" role="status"></p>
 
       <div id="profile" hidden>
         <div>
           <img id="profile-avatar" alt="User avatar" width="120" height="120" hidden />
-          <p id="no-avatar">No avatar uploaded yet.</p>
-          <p><strong>Username:</strong> <span id="profile-username"></span></p>
-          <p><strong>Email:</strong> <span id="profile-email"></span></p>
+          <p id="no-avatar" data-i18n="profile.noAvatar">No avatar uploaded yet.</p>
+          <p><strong data-i18n="profile.usernameLabel">Username:</strong> <span id="profile-username"></span></p>
+          <p><strong data-i18n="profile.emailLabel">Email:</strong> <span id="profile-email"></span></p>
         </div>
 
-        <h2>Edit profile</h2>
-        <p><small><span aria-hidden="true">*</span> Required field</small></p>
+        <h2 data-i18n="profile.editTitle">Edit profile</h2>
+        <p><small><span aria-hidden="true">*</span> <span data-i18n="common.requiredField">Required field</span></small></p>
 
         <form id="profile-form">
           <div>
-            <label for="edit-username">Username <span aria-hidden="true">*</span></label>
-            <input
-              id="edit-username"
-              name="username"
-              type="text"
-              autocomplete="username"
-              placeholder="3–50 characters"
-              minlength="3"
-              maxlength="50"
-              required
-            />
+            <label for="edit-username"><span data-i18n="auth.username">Username</span> <span aria-hidden="true">*</span></label>
+            <input id="edit-username" name="username" type="text" autocomplete="username" placeholder="3–50 characters" data-i18n-placeholder="auth.usernamePlaceholder" minlength="3" maxlength="50" required />
           </div>
 
           <div>
-            <label for="edit-email">Email <span aria-hidden="true">*</span></label>
-            <input
-              id="edit-email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder="name@example.fi / .com"
-              pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
-              title="Email must contain @ and end with .fi or .com"
-              required
-            />
+            <label for="edit-email"><span data-i18n="auth.email">Email</span> <span aria-hidden="true">*</span></label>
+            <input id="edit-email" name="email" type="email" autocomplete="email" placeholder="name@example.fi / .com" data-i18n-placeholder="auth.emailPlaceholder" pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$" title="Email must contain @ and end with .fi or .com" data-i18n-title="auth.emailFormat" required />
           </div>
 
           <div>
-            <label for="edit-password">New Password</label>
-            <input
-              id="edit-password"
-              name="password"
-              type="password"
-              autocomplete="new-password"
-              aria-describedby="edit-password-rules"
-              minlength="8"
-            />
+            <label for="edit-password" data-i18n="profile.newPassword">New Password</label>
+            <input id="edit-password" name="password" type="password" autocomplete="new-password" aria-describedby="edit-password-rules" minlength="8" />
             <br />
-            <small id="edit-password-rules">
+            <small id="edit-password-rules" data-i18n="profile.newPasswordHint">
               Leave blank to keep current password. Otherwise at least 8 characters, including at least one number and one special character.
             </small>
           </div>
 
           <div>
-            <label for="edit-password-confirm">Confirm New Password</label>
-            <input
-              id="edit-password-confirm"
-              name="password-confirm"
-              type="password"
-              autocomplete="new-password"
-            />
+            <label for="edit-password-confirm" data-i18n="profile.confirmNewPassword">Confirm New Password</label>
+            <input id="edit-password-confirm" name="password-confirm" type="password" autocomplete="new-password" />
           </div>
 
           <div>
-            Avatar
-            <input
-              id="avatar-input"
-              name="user_avatar"
-              type="file"
-              accept="image/png, image/jpeg, image/webp"
-              hidden
-            />
-            <button type="button" id="avatar-btn">Choose image...</button>
-            <span id="avatar-name">No file chosen</span>
+            <span data-i18n="profile.avatar">Avatar</span>
+            <input id="avatar-input" name="user_avatar" type="file" accept="image/png, image/jpeg, image/webp" hidden />
+            <button type="button" id="avatar-btn" data-i18n="profile.chooseImage">Choose image...</button>
+            <span id="avatar-name" data-i18n="common.noFileChosen">No file chosen</span>
           </div>
 
-          <button type="submit">Save changes</button>
+          <button type="submit" data-i18n="common.saveChanges">Save changes</button>
           <p id="edit-message" role="status"></p>
         </form>
 
-        <h2>My orders</h2>
+        <h2 data-i18n="profile.myOrders">My orders</h2>
         <table border="1">
           <thead>
             <tr>
-              <th>Order #</th>
-              <th>Movie</th>
-              <th>Showing</th>
-              <th>Venue</th>
-              <th>Price</th>
-              <th>Ordered</th>
+              <th data-i18n="profile.colOrder">Order #</th>
+              <th data-i18n="profile.colMovie">Movie</th>
+              <th data-i18n="profile.colShowing">Showing</th>
+              <th data-i18n="profile.colVenue">Venue</th>
+              <th data-i18n="profile.colPrice">Price</th>
+              <th data-i18n="profile.colOrdered">Ordered</th>
             </tr>
           </thead>
           <tbody id="order-rows"></tbody>
         </table>
         <p id="orders-empty" hidden>
-          You have no orders yet. <a href="showings.html">Browse showings</a>.
+          <span data-i18n="profile.noOrdersPrefix">You have no orders yet.</span>
+          <a href="showings.html" data-i18n="profile.browseShowings">Browse showings</a>.
         </p>
       </div>
     </div>
 
     <dialog id="login">
       <div>
-        <h2>Login</h2>
-        <button id="close-login" type="button" aria-label="Close">&times;</button>
+        <h2 data-i18n="auth.loginTitle">Login</h2>
+        <button class="close-btn" id="close-login" type="button" aria-label="Close">&times;</button>
       </div>
 
       <form id="login-form">
         <div>
-          <label for="login-username">Username</label>
-          <input
-            id="login-username"
-            name="username"
-            type="text"
-            autocomplete="username"
-            placeholder="Username"
-            required
-          />
+          <label for="login-username" data-i18n="auth.username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Username" data-i18n-placeholder="auth.username" required />
         </div>
 
         <div>
-          <label for="login-password">Password</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Password"
-            required
-          />
+          <label for="login-password" data-i18n="auth.password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Password" data-i18n-placeholder="auth.password" required />
         </div>
 
-        <button type="submit">Log in</button>
+        <button class="submit-btn" type="submit" data-i18n="auth.logInBtn">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
 
     <dialog id="register">
       <div>
-        <h2>Register</h2>
-        <button id="close-register" type="button" aria-label="Close">&times;</button>
+        <h2 data-i18n="auth.registerTitle">Register</h2>
+        <button class="close-btn" id="close-register" type="button" aria-label="Close">&times;</button>
       </div>
 
-      <p><small><span aria-hidden="true">*</span> Required field</small></p>
+      <p><small><span aria-hidden="true">*</span> <span data-i18n="common.requiredField">Required field</span></small></p>
 
       <form id="register-form">
         <div>
-          <label for="register-username">Username <span aria-hidden="true">*</span></label>
-          <input
-            id="register-username"
-            name="username"
-            type="text"
-            autocomplete="username"
-            placeholder="3–50 characters"
-            minlength="3"
-            maxlength="50"
-            required
-          />
+          <label for="register-username"><span data-i18n="auth.username">Username</span> <span aria-hidden="true">*</span></label>
+          <input id="register-username" name="username" type="text" autocomplete="username" placeholder="3–50 characters" data-i18n-placeholder="auth.usernamePlaceholder" minlength="3" maxlength="50" required />
         </div>
 
         <div>
-          <label for="register-email">Email <span aria-hidden="true">*</span></label>
-          <input
-            id="register-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            placeholder="name@example.fi / .com"
-            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
-            title="Email must contain @ and end with .fi or .com"
-            required
-          />
+          <label for="register-email"><span data-i18n="auth.email">Email</span> <span aria-hidden="true">*</span></label>
+          <input id="register-email" name="email" type="email" autocomplete="email" placeholder="name@example.fi / .com" data-i18n-placeholder="auth.emailPlaceholder" pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$" title="Email must contain @ and end with .fi or .com" data-i18n-title="auth.emailFormat" required />
         </div>
 
         <div>
-          <label for="register-password">Password <span aria-hidden="true">*</span></label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            aria-describedby="password-rules"
-            minlength="8"
-            required
-          />
+          <label for="register-password"><span data-i18n="auth.password">Password</span> <span aria-hidden="true">*</span></label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" aria-describedby="password-rules" minlength="8" required />
           <br />
-          <small id="password-rules">
-            At least 8 characters, including at least one number and one special character.
-          </small>
+          <small id="password-rules" data-i18n="auth.passwordRules">At least 8 characters, including at least one number and one special character.</small>
         </div>
 
         <div>
-          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
-          <input
-            id="register-password-confirm"
-            name="password-confirm"
-            type="password"
-            autocomplete="new-password"
-            required
-          />
+          <label for="register-password-confirm"><span data-i18n="auth.confirmPassword">Confirm Password</span> <span aria-hidden="true">*</span></label>
+          <input id="register-password-confirm" name="password-confirm" type="password" autocomplete="new-password" required />
         </div>
 
-        <button type="submit">Create account</button>
+        <button class="submit-btn" type="submit" data-i18n="auth.createAccountBtn">Create account</button>
         <p id="register-message" role="status"></p>
       </form>
     </dialog>
 
     <footer></footer>
+    <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/users.js"></script>
   </body>
