@@ -119,6 +119,10 @@
   "orders.placed": "Order placed!",
   "orders.loginExpired": "Your login has expired. Please log in again.",
   "orders.placeError": "Could not place the order.",
+  "orders.cancelBtn": "Cancel order",
+  "orders.confirmCancel": "Are you sure you want to cancel this order?",
+  "orders.cancelled": "Order cancelled. The ticket is now available again.",
+  "orders.cancelError": "Could not cancel the order.",
 
   "profile.title": "Profile",
   "profile.noAvatar": "No avatar uploaded yet.",
@@ -209,6 +213,11 @@
   "adminShowings.added": "Showing added.",
   "adminShowings.updateError": "Could not update the showing.",
   "adminShowings.addError": "Could not add the showing.",
+  "adminShowings.filterLabel": "View",
+  "adminShowings.upcoming": "Upcoming showings",
+  "adminShowings.past": "Past showings",
+  "adminShowings.emptyUpcoming": "No upcoming showings. Add one below.",
+  "adminShowings.emptyPast": "No past showings.",
 
   "adminOrders.title": "Manage Orders",
   "adminOrders.heading": "Orders",

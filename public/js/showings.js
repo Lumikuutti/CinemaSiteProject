@@ -17,6 +17,7 @@ const showingDialogClose = document.getElementById('showing-dialog-close');
 
 let allShowings = [];
 let dateMode = 'all';
+let posterByMovieId = new Map();
 
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
@@ -179,6 +180,14 @@ function renderShowingCard(s) {
   card.type = 'button';
   card.className = 'card showing-card';
 
+  const posterSrc = s.movie_poster || posterByMovieId.get(Number(s.movie_id));
+  if (posterSrc) {
+    const img = document.createElement('img');
+    img.src = posterSrc;
+    img.alt = s.movie_name;
+    card.appendChild(img);
+  }
+
   const title = document.createElement('h3');
   title.className = 'card-title';
   title.textContent = s.movie_name;
@@ -266,9 +275,18 @@ weekBtn.addEventListener('click', () => {
 
 async function init() {
   try {
-    const res = await fetch(API);
-    if (!res.ok) throw new Error();
-    allShowings = await res.json();
+    const [showingsRes, moviesRes] = await Promise.all([
+      fetch(API),
+      fetch('/api/movies'),
+    ]);
+    if (!showingsRes.ok) throw new Error();
+
+    if (moviesRes.ok) {
+      const movies = await moviesRes.json();
+      posterByMovieId = new Map(movies.map((m) => [Number(m.movie_id), m.movie_poster]));
+    }
+
+    allShowings = await showingsRes.json();
     buildFilters(allShowings);
     renderShowings();
   } catch {

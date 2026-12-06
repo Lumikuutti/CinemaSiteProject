@@ -119,6 +119,10 @@
   "orders.placed": "Tilaus tehty!",
   "orders.loginExpired": "Kirjautumisesi on vanhentunut. Kirjaudu uudelleen sisään.",
   "orders.placeError": "Tilauksen tekeminen epäonnistui.",
+  "orders.cancelBtn": "Peruuta tilaus",
+  "orders.confirmCancel": "Haluatko varmasti peruuttaa tämän tilauksen?",
+  "orders.cancelled": "Tilaus peruutettu. Lippu on palautettu vapaaksi.",
+  "orders.cancelError": "Tilauksen peruuttaminen epäonnistui.",
 
   "profile.title": "Profiili",
   "profile.noAvatar": "Profiilikuvaa ei ole vielä ladattu.",
@@ -209,6 +213,11 @@
   "adminShowings.added": "Näytös lisätty.",
   "adminShowings.updateError": "Näytöksen päivitys epäonnistui.",
   "adminShowings.addError": "Näytöksen lisäys epäonnistui.",
+  "adminShowings.filterLabel": "Näytä",
+  "adminShowings.upcoming": "Tulevat näytökset",
+  "adminShowings.past": "Menneet näytökset",
+  "adminShowings.emptyUpcoming": "Ei tulevia näytöksiä. Lisää näytös alta.",
+  "adminShowings.emptyPast": "Ei menneitä näytöksiä.",
 
   "adminOrders.title": "Hallitse tilauksia",
   "adminOrders.heading": "Tilaukset",

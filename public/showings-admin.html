@@ -31,6 +31,14 @@
     <div class="main" hidden>
       <h1 data-i18n="adminShowings.heading">Showings</h1>
 
+      <div>
+        <label for="showing-time-filter" data-i18n="adminShowings.filterLabel">View</label>
+        <select id="showing-time-filter">
+          <option value="upcoming" data-i18n="adminShowings.upcoming">Upcoming showings</option>
+          <option value="past" data-i18n="adminShowings.past">Past showings</option>
+        </select>
+      </div>
+
       <table border="1">
         <thead>
           <tr>

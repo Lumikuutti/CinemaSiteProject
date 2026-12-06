@@ -186,6 +186,14 @@ body {
     justify-content: flex-start;
 }
 
+.showing-card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 0.6em;
+}
+
 .showing-card .card-title {
     width: 100%;
     margin: 0 0 0.6em;
@@ -218,6 +226,50 @@ body {
 
 .card-details p {
     margin: 0;
+}
+
+#showing-info {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background-color: aquamarine;
+    color: black;
+    border: 2px solid aqua;
+    border-radius: 10px;
+    padding: 1.5em;
+    gap: 0.5em;
+}
+
+#showing-info[hidden] {
+    display: none;
+}
+
+#showing-info h2 {
+    margin: 0 0 0.25em;
+}
+
+#showing-info p {
+    margin: 0;
+}
+
+#movie-poster {
+    width: 200px;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 0.4em 0;
+}
+
+#movie-poster[hidden] {
+    display: none;
+}
+
+#order-btn {
+    margin-top: 0.75em;
+    padding: 0.75em 1.25em;
+    cursor: pointer;
 }
 
 dialog {

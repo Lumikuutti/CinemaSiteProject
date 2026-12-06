@@ -7,6 +7,7 @@ const form = document.getElementById('add-form');
 const movieSelect = document.getElementById('movie-select');
 const venueSelect = document.getElementById('venue-select');
 const screenSelect = document.getElementById('screen-select');
+const timeFilter = document.getElementById('showing-time-filter');
 const message = document.getElementById('message');
 const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
@@ -14,6 +15,7 @@ const cancelBtn = document.getElementById('cancel-btn');
 
 let editingId = null;
 let allScreens = [];
+let allShowings = [];
 
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
@@ -44,21 +46,23 @@ function formatDateForDisplay(dateStr) {
   });
 }
 
-function renderRow(s) {
+function renderRow(s, isPast) {
   const trEl = document.createElement('tr');
   const actionTd = document.createElement('td');
 
-  const edit = document.createElement('button');
-  edit.type = 'button';
-  edit.textContent = tr('common.edit', 'Edit');
-  edit.addEventListener('click', () => startEdit(s));
+  if (!isPast) {
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = tr('common.edit', 'Edit');
+    edit.addEventListener('click', () => startEdit(s));
 
-  const del = document.createElement('button');
-  del.type = 'button';
-  del.textContent = tr('common.delete', 'Delete');
-  del.addEventListener('click', () => deleteShowing(s));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = tr('common.delete', 'Delete');
+    del.addEventListener('click', () => deleteShowing(s));
 
-  actionTd.append(edit, ' ', del);
+    actionTd.append(edit, ' ', del);
+  }
 
   const ticketsLeft = s.showing_available_tickets ?? s.showing_max_tickets;
 
@@ -73,6 +77,38 @@ function renderRow(s) {
     actionTd
   );
   return trEl;
+}
+
+function renderShowings() {
+  const now = new Date();
+  const mode = timeFilter ? timeFilter.value : 'upcoming';
+  const showPast = mode === 'past';
+
+  const filtered = allShowings.filter((s) => {
+    const isPast = new Date(s.showing_date) < now;
+    return showPast ? isPast : !isPast;
+  });
+
+  rows.replaceChildren(...filtered.map((s) => renderRow(s, showPast)));
+
+  if (filtered.length === 0) {
+    show(
+      showPast
+        ? tr('adminShowings.emptyPast', 'No past showings.')
+        : tr('adminShowings.emptyUpcoming', 'No upcoming showings. Add one below.')
+    );
+  } else {
+    show('');
+  }
+}
+
+if (timeFilter) {
+  timeFilter.addEventListener('change', () => {
+    if (timeFilter.value === 'past' && editingId !== null) {
+      resetForm();
+    }
+    renderShowings();
+  });
 }
 
 function updateScreenOptions(venueId, selectedScreenId = null) {
@@ -146,9 +182,8 @@ async function loadShowings() {
   try {
     const res = await fetch(API);
     if (!res.ok) throw new Error();
-    const showings = await res.json();
-    rows.replaceChildren(...showings.map(renderRow));
-    if (showings.length === 0) show(tr('adminShowings.empty', 'No showings yet. Add the first one below.'));
+    allShowings = await res.json();
+    renderShowings();
   } catch {
     show(tr('adminShowings.loadError', 'Could not load showings. Check that the server is running.'));
   }
@@ -234,7 +269,7 @@ form.addEventListener('submit', async (e) => {
 
 window.addEventListener('language-changed', () => {
   if (venueSelect.value) updateScreenOptions(venueSelect.value, screenSelect.value);
-  loadShowings();
+  renderShowings();
 });
 
 loadMovies();

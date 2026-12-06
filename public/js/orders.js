@@ -3,6 +3,7 @@ const showingId = params.get('showing_id') || params.get('showing');
 
 const info = document.getElementById('showing-info');
 const movieName = document.getElementById('movie-name');
+const moviePoster = document.getElementById('movie-poster');
 const showingDate = document.getElementById('showing-date');
 const showingVenue = document.getElementById('showing-venue');
 const showingPrice = document.getElementById('showing-price');
@@ -22,6 +23,7 @@ function show(text) {
 }
 
 async function loadAvailability() {
+  if (!showingId) return;
   const res = await fetch(`/api/orders/availability/${showingId}`);
   if (!res.ok) throw new Error();
   const a = await res.json();
@@ -50,6 +52,26 @@ async function loadShowing() {
     const s = await res.json();
 
     movieName.textContent = s.movie_name;
+
+    let posterUrl = s.movie_poster;
+    if (!posterUrl && s.movie_id) {
+      try {
+        const movieRes = await fetch(`/api/movies/${s.movie_id}`);
+        if (movieRes.ok) {
+          const movie = await movieRes.json();
+          posterUrl = movie.movie_poster;
+        }
+      } catch {}
+    }
+
+    if (posterUrl) {
+      moviePoster.src = posterUrl;
+      moviePoster.alt = `${tr('home.posterOf', 'Poster of')} ${s.movie_name}`;
+      moviePoster.hidden = false;
+    } else {
+      moviePoster.hidden = true;
+    }
+
     showingDate.textContent = `${tr('orders.when', 'When')}: ${new Date(s.showing_date).toLocaleString('fi-FI')}`;
     showingVenue.textContent = `${tr('orders.where', 'Where')}: ${s.venue_name}, ${s.city} (${s.screen_name})`;
     showingPrice.textContent = `${tr('orders.price', 'Price')}: ${Number(s.movie_ticket_price).toFixed(2)} €`;
@@ -58,6 +80,40 @@ async function loadShowing() {
     info.hidden = false;
   } catch {
     show(tr('orders.loadShowingError', 'Could not load the showing. Check that the server is running.'));
+  }
+}
+
+async function cancelOrder(o) {
+  const user = getLoggedInUser();
+  if (!user || !user.token) {
+    show(tr('orders.loginBeforeOrder', 'Please log in before ordering.'));
+    return;
+  }
+
+  if (!confirm(`${tr('orders.confirmCancel', 'Are you sure you want to cancel this order?')} (#${o.order_id} - ${o.movie_name})`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/orders/${o.order_id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+
+    if (res.ok) {
+      show(tr('orders.cancelled', 'Order cancelled. The ticket is now available again.'));
+      await loadMyOrders();
+      if (showingId && Number(showingId) === Number(o.showings_id)) {
+        await loadAvailability();
+      }
+    } else if (res.status === 401) {
+      show(tr('orders.loginExpired', 'Your login has expired. Please log in again.'));
+    } else {
+      const err = await res.json().catch(() => ({}));
+      show(err.error || tr('orders.cancelError', 'Could not cancel the order.'));
+    }
+  } catch {
+    show(tr('auth.networkError', 'Network error. Please try again.'));
   }
 }
 
@@ -96,6 +152,7 @@ async function loadMyOrders() {
       tr('orders.colVenue', 'Venue'),
       tr('orders.colScreen', 'Screen'),
       tr('orders.colPrice', 'Price (€)'),
+      '',
     ];
     for (const title of headers) {
       const th = document.createElement('th');
@@ -119,6 +176,15 @@ async function loadMyOrders() {
         td.textContent = val;
         trEl.append(td);
       }
+
+      const actionTd = document.createElement('td');
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = tr('orders.cancelBtn', 'Cancel order');
+      cancelBtn.addEventListener('click', () => cancelOrder(o));
+      actionTd.append(cancelBtn);
+      trEl.append(actionTd);
+
       tbody.append(trEl);
     }
 

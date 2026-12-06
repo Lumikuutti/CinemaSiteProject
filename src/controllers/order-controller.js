@@ -100,8 +100,13 @@ export async function updateOrder(req, res) {
 
 export async function deleteOrder(req, res) {
   try {
-    const ok = await Order.deleteOrder(req.params.id);
-    if (!ok) return res.status(404).json({ error: 'Order not found' });
+    const existing = await Order.getOrderById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Order not found' });
+    if (!isSelfOrAdmin(req, existing.user_id)) {
+      return res.status(403).json({ error: 'Not allowed' });
+    }
+
+    await Order.deleteOrder(req.params.id);
     res.status(204).end();
   } catch (err) {
     handleError(res, err);
