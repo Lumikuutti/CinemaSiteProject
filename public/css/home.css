@@ -105,6 +105,13 @@ body {
     color: var(--dark-coffee);
 }
 
+#nav h1 {
+    color: var(--orange);
+    text-align: center;
+    align-self: center;
+    margin: 0;
+}
+
 #user {
     display: flex;
     justify-content: flex-end;
@@ -114,6 +121,16 @@ body {
     flex: 3;
     display: flex;
     justify-content: space-between;
+    color: var(--orange);
+}
+
+.stars {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1em;
+    font-size: large;
 }
 
 
@@ -372,10 +389,37 @@ dialog::backdrop {
     text-align: end;
 }
 
+.side1 {
+    color: var(--orange);
+    overflow: hidden;
+    min-height: 100%;
+    width: 12.5%;
+    position: absolute;
+    left: 0%;
+    top: 0%;
+    background-image: url(../images/side_pic.png);
+    background-size: contain;
+    background-repeat: repeat-y;
+}
+
+.side2 {
+    overflow: hidden;
+    min-height: 100%;
+    width: 12.5%;
+    position: absolute;
+    right: 0%;
+    top: 0%;
+    background-image: url(../images/side_pic.png);
+    background-size: contain;
+    background-repeat: repeat-y;
+    transform: scaleX(-1);
+}
+
+
 
 footer {
-    width: 100%;
+    width: 75%;
     height: 120px;
-    background-color: var(--dusty-taupe);
+    background-color: var(--stone-brown);
     margin-bottom: 0;
 }
