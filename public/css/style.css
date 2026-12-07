@@ -233,7 +233,7 @@ button {
     color: var(--harvest-gold);
 }
 
-.main[hidden] {
+.main[hidden], #admin-guard {
     display: none;
 }
 
