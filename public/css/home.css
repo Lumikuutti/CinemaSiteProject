@@ -3,6 +3,7 @@
 --harvest-gold: #D69A3Dff;
 --stone-brown: #544F44ff;
 --dark-coffee: #292215ff;
+--coffee: #3c2e14;
 --orange: #FFB131ff;
 --black: #000000ff;
 --grey-olive: #8E8B86ff;
@@ -97,6 +98,7 @@ body {
 #nav a {
     text-decoration: none;
     padding: 18.8px;
+    color: var(--orange);
 }
 
 #nav a:hover {
@@ -153,12 +155,16 @@ body {
     padding: 1em;
 }
 
+.main[hidden] {
+    display: none;
+}
+
 #search {
     margin-top: 2em;
 }
 
 .active-page {
-    background-color: var(--orange);
+    background-color: var(--coffee);
 }
 
 #movie-list,
