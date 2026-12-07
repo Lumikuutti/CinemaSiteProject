@@ -197,7 +197,6 @@ body {
 }
 
 .main {
-    overflow: scroll;
     margin-top: 200px;
     width: 75%;
     height: 100%;
@@ -410,6 +409,7 @@ dialog::backdrop {
 .movie-showing-dialog {
     background-color: var(--tan);
     color: var(--black);
+    border-color: var(--dusty-taupe);
 }
 
 .movie-showing-dialog div {
@@ -418,18 +418,40 @@ dialog::backdrop {
     align-items: center;
 }
 
+.movie-showing-dialog div p{
+    background-color: var(--stone-brown);
+    padding: 1em;
+    width: 100%;
+    text-align: center;
+    border-radius: 10px;
+}
+
 .movie-showing-dialog div a{
-    color: var(--stone-brown);
+    color: var(--dark-coffee);
+    background-color: var(--stone-brown);
+    padding: 1em;
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 1em;
+    text-align: center;
 }
 
 .movie-showing-dialog div .movie-showing-info{
     width: 300px;
     display: flex;
     flex-wrap: wrap;
+    background-color: var(--stone-brown);
+    border-radius: 10px;
+    padding: 1em;
+    margin-bottom: 0;
 }
 
 .movie-showing-dialog div a{
     padding: 1em;
+}
+
+.movie-showing-dialog div img{
+    border-radius: 10px;
 }
 
 .movie-showing-dialog div .movie-showing-info > * {
@@ -472,7 +494,7 @@ dialog::backdrop {
 
 footer {
     width: 75%;
-        min-height: 120px;
+    min-height: 120px;
     height: auto;
     background-color: var(--dusty-taupe);
     color: var(--dark-coffee);
@@ -483,6 +505,7 @@ footer {
     text-align: center;
     padding: 1em;
     margin-bottom: 0;
+    border-radius: 10px 10px 0 0;
 }
 
 .footer-title {
