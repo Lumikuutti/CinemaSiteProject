@@ -264,6 +264,25 @@ button {
     padding: 1em;
 }
 
+.main ul li {
+  margin: 0.8em;
+}
+
+.main h1, .main h2, .main #orders-message, .main #message {
+  margin: 0;
+}
+
+.main ul {
+  margin: 0;
+  background-color: var(--dark-coffee);
+  border-radius: 10px;
+}
+
+.main ul li a {
+  color: var(--orange);
+  font-size: large;
+}
+
 table {
     background-color: var(--dark-coffee);
     border: 2px solid var(--tan);
@@ -279,6 +298,26 @@ tr:hover {
 
 .active-page {
   background-color: var(--coffee);
+}
+
+#add-form label, #profile-form label{
+  display: inline-block;
+  width: 100%;
+
+}
+
+#add-form label > *, #profile-form input{
+  width: 100%;
+  margin-bottom: 0.5em;
+
+}
+
+#profile-form button {
+  margin-top: 1em;
+}
+
+#add-form #submit-btn {
+  margin-left: 35%;
 }
 
 #movie-list,
@@ -604,4 +643,8 @@ footer > p {
 
 .main:has(#profile) > #profile {
   padding-top: 0.25em;
+}
+
+#add-form label[hidden], #add-form input[hidden]{
+  display: none;
 }

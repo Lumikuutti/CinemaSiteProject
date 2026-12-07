@@ -48,6 +48,7 @@
     <div class="no-clip"></div>
     <div class="main">
       <div id="search">
+        <div>
         <label>
           <span data-i18n="showings.movie">Movie</span>
           <select id="movie-filter">
@@ -78,11 +79,12 @@
           <span data-i18n="showings.date">Date</span>
           <input type="date" id="date-filter" />
         </label>
-
+        </div>
+        <div> 
         <button type="button" id="all-dates" aria-pressed="true" data-i18n="showings.allUpcoming">All Upcoming</button>
         <button type="button" id="today-btn" aria-pressed="false" data-i18n="showings.today">Today</button>
         <button type="button" id="week-btn" aria-pressed="false" data-i18n="showings.thisWeek">This Week</button>
-
+        </div>
         <div id="venue-filters"></div>
       </div>
       <div id="showings-list">
