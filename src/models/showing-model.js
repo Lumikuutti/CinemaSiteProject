@@ -80,9 +80,8 @@ export async function createShowing(s) {
   );
   if (!screens[0]) return null;
 
-  // Optional per-showing limit (from the orders branch), never above the screen's seat count
   const requested = Number(s.showing_max_tickets);
-  const seats = screens[0].seats_max;
+  const seats = Number(screens[0].seats_max);
   const maxTickets = Number.isInteger(requested) && requested > 0 ? Math.min(requested, seats) : seats;
 
   const [result] = await pool.query(
@@ -112,13 +111,12 @@ export async function updateShowing(id, s) {
   if (!currentRows[0]) return false;
 
   const soldTickets = Number(currentRows[0].sold_tickets);
-  // Optional per-showing limit (from the orders branch), never above the screen's seat count
-  const requested = Number(s.showing_max_tickets);
-  const seats = screens[0].seats_max;
-  const newMaxTickets = Number.isInteger(requested) && requested > 0 ? Math.min(requested, seats) : seats;
+  const newMaxTickets = Number(screens[0].seats_max);
 
   if (newMaxTickets < soldTickets) {
-    const err = new Error(`Cannot set the limit to ${newMaxTickets} tickets because ${soldTickets} tickets are already sold.`);
+    const err = new Error(
+      `Cannot change screen, because it has ${newMaxTickets} seats, and ${soldTickets} tickets have already been sold.`
+    );
     err.code = 'CAPACITY_TOO_SMALL';
     throw err;
   }

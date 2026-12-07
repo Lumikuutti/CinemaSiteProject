@@ -53,6 +53,18 @@ export async function getAvailability(showingId) {
   return { max_tickets: max, taken, remaining: Math.max(0, max - taken) };
 }
 
+async function syncAvailableTickets(conn, showingId) {
+  await conn.query(
+    `UPDATE Showings sh
+     SET sh.showing_available_tickets = GREATEST(
+       0,
+       sh.showing_max_tickets - (SELECT COUNT(*) FROM Orders o WHERE o.showings_id = sh.showings_id)
+     )
+     WHERE sh.showings_id = ?`,
+    [showingId]
+  );
+}
+
 // Locks the showing row, then checks that there is still room. Returns the showing row
 // (including movie_id, which Orders stores too).
 // Must be called inside a transaction so two simultaneous orders can't both grab the last seat.
@@ -95,6 +107,7 @@ export async function createOrder(userId, showingId) {
       'INSERT INTO Orders (user_id, showings_id, movie_id) VALUES (?, ?, ?)',
       [userId, showingId, showing.movie_id]
     );
+    await syncAvailableTickets(conn, showingId);
     return result.insertId;
   });
 }
@@ -107,26 +120,44 @@ export async function updateOrder(id, { user_id, showings_id }) {
     );
     if (!orders[0]) throw new OrderError('Order not found', 404);
 
+    const oldShowingId = Number(orders[0].showings_id);
+    const newShowingId = Number(showings_id);
+
     let showing;
-    if (Number(showings_id) !== Number(orders[0].showings_id)) {
+    if (newShowingId !== oldShowingId) {
       // Moved to a different showing: check capacity there
-      showing = await assertSeatAvailable(conn, showings_id);
+      showing = await assertSeatAvailable(conn, newShowingId);
     } else {
-      showing = { movie_id: null };
-      const [same] = await conn.query('SELECT movie_id FROM Showings WHERE showings_id = ?', [showings_id]);
+      const [same] = await conn.query('SELECT movie_id FROM Showings WHERE showings_id = ?', [newShowingId]);
       showing = same[0];
     }
 
     // Keep Orders.movie_id in sync with the showing's movie
     await conn.query(
       'UPDATE Orders SET user_id = ?, showings_id = ?, movie_id = ? WHERE order_id = ?',
-      [user_id, showings_id, showing.movie_id, id]
+      [user_id, newShowingId, showing.movie_id, id]
     );
+
+    await syncAvailableTickets(conn, newShowingId);
+    if (newShowingId !== oldShowingId) {
+      await syncAvailableTickets(conn, oldShowingId);
+    }
+
     return true;
   });
 }
 
 export async function deleteOrder(id) {
-  const [result] = await pool.query('DELETE FROM Orders WHERE order_id = ?', [id]);
-  return result.affectedRows > 0;
+  return inTransaction(async (conn) => {
+    const [orders] = await conn.query(
+      'SELECT showings_id FROM Orders WHERE order_id = ? FOR UPDATE',
+      [id]
+    );
+    if (!orders[0]) return false;
+
+    const showingId = Number(orders[0].showings_id);
+    const [result] = await conn.query('DELETE FROM Orders WHERE order_id = ?', [id]);
+    await syncAvailableTickets(conn, showingId);
+    return result.affectedRows > 0;
+  });
 }
