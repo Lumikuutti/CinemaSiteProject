@@ -1,3 +1,14 @@
+:root {
+--tan: #E0C190ff;
+--harvest-gold: #D69A3Dff;
+--stone-brown: #544F44ff;
+--dark-coffee: #292215ff;
+--orange: #FFB131ff;
+--black: #000000ff;
+--grey-olive: #8E8B86ff;
+--dusty-taupe: #968667ff;
+}
+
 * {
     box-sizing: border-box;
 }
