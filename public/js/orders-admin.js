@@ -24,7 +24,11 @@ function cell(text) {
 }
 
 function formatDate(value) {
-  return new Date(value).toLocaleString('fi-FI');
+  if (!value) return '';
+  return new Date(value).toLocaleString('fi-FI', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 }
 
 function renderRow(o) {

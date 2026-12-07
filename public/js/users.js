@@ -1,7 +1,5 @@
 const message = document.getElementById('message');
 const profile = document.getElementById('profile');
-const rows = document.getElementById('order-rows');
-const ordersEmpty = document.getElementById('orders-empty');
 
 const profileAvatar = document.getElementById('profile-avatar');
 const noAvatar = document.getElementById('no-avatar');
@@ -29,12 +27,6 @@ function show(text) {
   message.textContent = text;
 }
 
-function cell(text) {
-  const td = document.createElement('td');
-  td.textContent = text ?? '';
-  return td;
-}
-
 function renderAvatar(avatarPath) {
   if (avatarPath) {
     profileAvatar.src = avatarPath;
@@ -53,19 +45,6 @@ function fillProfileData(user) {
   editUsername.value = user.username;
   editEmail.value = user.email;
   renderAvatar(user.user_avatar);
-}
-
-function renderOrder(o) {
-  const trEl = document.createElement('tr');
-  trEl.append(
-    cell(o.order_id),
-    cell(o.movie_name),
-    cell(new Date(o.showing_date).toLocaleString('fi-FI')),
-    cell(`${o.venue_name}, ${o.city} (${o.screen_name})`),
-    cell(`${Number(o.movie_ticket_price).toFixed(2)} €`),
-    cell(new Date(o.created_at).toLocaleDateString('fi-FI'))
-  );
-  return trEl;
 }
 
 avatarBtn.addEventListener('click', () => avatarInput.click());
@@ -103,22 +82,13 @@ async function loadProfile() {
       return;
     }
 
-    if (userRes.ok) {
-      const freshUser = await userRes.json();
-      const merged = { ...user, ...freshUser };
-      localStorage.setItem('user', JSON.stringify(merged));
-      fillProfileData(merged);
-      updateAuthUI();
-    }
+    if (!userRes.ok) throw new Error();
 
-    const ordersRes = await fetch(`/api/orders/user/${user.user_id}`, {
-      headers: authHeaders(),
-    });
-    if (!ordersRes.ok) throw new Error();
-    const orders = await ordersRes.json();
-
-    rows.replaceChildren(...orders.map(renderOrder));
-    ordersEmpty.hidden = orders.length > 0;
+    const freshUser = await userRes.json();
+    const merged = { ...user, ...freshUser };
+    localStorage.setItem('user', JSON.stringify(merged));
+    fillProfileData(merged);
+    updateAuthUI();
   } catch {
     show(tr('profile.loadError', 'Could not load your profile data. Check that the server is running.'));
   }
