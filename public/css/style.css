@@ -197,7 +197,6 @@ body {
 }
 
 .main {
-    overflow: scroll;
     margin-top: 200px;
     width: 75%;
     height: 100%;
