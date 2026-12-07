@@ -99,6 +99,17 @@ body {
     margin: 1em;
 }
 
+#admin-guard {
+    margin-top: 200px;
+    flex: 1;
+    color: white;
+    padding: 1em;
+}
+
+#admin-guard[hidden] {
+    display: none;
+}
+
 .main {
     margin-top: 200px;
     width: 75vw;
@@ -116,6 +127,10 @@ body {
 
 .main > * {
     padding: 1em;
+}
+
+.main[hidden] {
+    display: none;
 }
 
 #search {
