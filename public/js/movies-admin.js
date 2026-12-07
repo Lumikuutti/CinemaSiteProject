@@ -11,6 +11,10 @@ const posterName = document.getElementById('poster-name');
 
 let editingId = null;
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function show(text) {
   message.textContent = text;
 }
@@ -22,7 +26,7 @@ function cell(text) {
 }
 
 function renderRow(m) {
-  const tr = document.createElement('tr');
+  const trEl = document.createElement('tr');
 
   const posterTd = document.createElement('td');
   const img = document.createElement('img');
@@ -35,26 +39,26 @@ function renderRow(m) {
 
   const edit = document.createElement('button');
   edit.type = 'button';
-  edit.textContent = 'Edit';
+  edit.textContent = tr('common.edit', 'Edit');
   edit.addEventListener('click', () => startEdit(m));
 
   const del = document.createElement('button');
   del.type = 'button';
-  del.textContent = 'Delete';
+  del.textContent = tr('common.delete', 'Delete');
   del.addEventListener('click', () => deleteMovie(m));
 
   actionTd.append(edit, ' ', del);
 
-  tr.append(
+  trEl.append(
     posterTd,
     cell(m.movie_name),
-    cell(m.movie_length + ' min'),
+    cell(`${m.movie_length} min`),
     cell(m.movie_age_rating),
     cell(m.movie_director),
     cell(m.movie_genres),
     actionTd
   );
-  return tr;
+  return trEl;
 }
 
 async function loadMovies() {
@@ -63,25 +67,25 @@ async function loadMovies() {
     if (!res.ok) throw new Error();
     const movies = await res.json();
     rows.replaceChildren(...movies.map(renderRow));
-    if (movies.length === 0) show('No movies yet. Add the first one below.');
+    if (movies.length === 0) show(tr('adminMovies.empty', 'No movies yet. Add the first one below.'));
   } catch {
-    show('Could not load movies. Check that the server is running.');
+    show(tr('adminMovies.loadError', 'Could not load movies. Check that the server is running.'));
   }
 }
 
 async function deleteMovie(m) {
-  if (!confirm('Delete "' + m.movie_name + '"?')) return;
-  const res = await fetch(API + '/' + m.movie_id, {
+  if (!confirm(`${tr('adminMovies.confirmDelete', 'Delete')} "${m.movie_name}"?`)) return;
+  const res = await fetch(`${API}/${m.movie_id}`, {
     method: 'DELETE',
     headers: authHeaders(),
   });
   if (res.ok) {
     if (editingId === m.movie_id) resetForm();
-    show('Deleted "' + m.movie_name + '".');
+    show(`${tr('adminMovies.deleted', 'Deleted')} "${m.movie_name}".`);
     loadMovies();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || 'Could not delete the movie.');
+    show(err.error || tr('adminMovies.deleteError', 'Could not delete the movie.'));
   }
 }
 
@@ -92,8 +96,8 @@ posterInput.addEventListener('change', () => {
   posterName.textContent = file
     ? file.name
     : editingId !== null
-      ? 'Keeping current poster'
-      : 'No file chosen';
+      ? tr('adminMovies.keepingPoster', 'Keeping current poster')
+      : tr('common.noFileChosen', 'No file chosen');
 });
 
 function startEdit(m) {
@@ -102,20 +106,20 @@ function startEdit(m) {
     form.elements[name].value = m[name] ?? '';
   }
   posterInput.value = '';
-  posterName.textContent = 'Keeping current poster';
-  formTitle.textContent = 'Edit movie';
-  submitBtn.textContent = 'Save changes';
+  posterName.textContent = tr('adminMovies.keepingPoster', 'Keeping current poster');
+  formTitle.textContent = tr('adminMovies.editTitle', 'Edit movie');
+  submitBtn.textContent = tr('common.saveChanges', 'Save changes');
   cancelBtn.hidden = false;
-  show('Choose a new poster only if you want to replace the current one.');
+  show(tr('adminMovies.replacePosterHint', 'Choose a new poster only if you want to replace the current one.'));
   form.scrollIntoView({ behavior: 'smooth' });
 }
 
 function resetForm() {
   editingId = null;
   form.reset();
-  posterName.textContent = 'No file chosen';
-  formTitle.textContent = 'Add a movie';
-  submitBtn.textContent = 'Add movie';
+  posterName.textContent = tr('common.noFileChosen', 'No file chosen');
+  formTitle.textContent = tr('adminMovies.addTitle', 'Add a movie');
+  submitBtn.textContent = tr('adminMovies.addBtn', 'Add movie');
   cancelBtn.hidden = true;
 }
 
@@ -129,11 +133,11 @@ form.addEventListener('submit', async (e) => {
   const editing = editingId !== null;
 
   if (!editing && posterInput.files.length === 0) {
-    show('Please choose a poster image.');
+    show(tr('adminMovies.choosePosterError', 'Please choose a poster image.'));
     return;
   }
 
-  const res = await fetch(editing ? API + '/' + editingId : API, {
+  const res = await fetch(editing ? `${API}/${editingId}` : API, {
     method: editing ? 'PUT' : 'POST',
     headers: authHeaders(),
     body: new FormData(form),
@@ -141,12 +145,19 @@ form.addEventListener('submit', async (e) => {
 
   if (res.ok) {
     resetForm();
-    show(editing ? 'Movie updated.' : 'Movie added.');
+    show(editing ? tr('adminMovies.updated', 'Movie updated.') : tr('adminMovies.added', 'Movie added.'));
     loadMovies();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || (editing ? 'Could not update the movie.' : 'Could not add the movie.'));
+    show(
+      err.error ||
+        (editing
+          ? tr('adminMovies.updateError', 'Could not update the movie.')
+          : tr('adminMovies.addError', 'Could not add the movie.'))
+    );
   }
 });
+
+window.addEventListener('language-changed', loadMovies);
 
 loadMovies();

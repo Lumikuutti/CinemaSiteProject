@@ -45,10 +45,41 @@ export async function updateUser(id, u) {
 }
 
 export async function deleteUser(id) {
-  const [result] = await pool.query('DELETE FROM Users WHERE user_id = ?', [id]);
-  return result.affectedRows > 0;
-}
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
 
+    const [targetRows] = await conn.query(
+      'SELECT user_role FROM Users WHERE user_id = ? FOR UPDATE',
+      [id]
+    );
+    if (!targetRows[0]) {
+      await conn.commit();
+      return false;
+    }
+
+    if (targetRows[0].user_role === 'admin') {
+      const [adminRows] = await conn.query(
+        "SELECT COUNT(*) AS count FROM Users WHERE user_role = 'admin' FOR UPDATE"
+      );
+      if (Number(adminRows[0].count) <= 1) {
+        const err = new Error('Cannot delete the last admin account');
+        err.code = 'LAST_ADMIN';
+        throw err;
+      }
+    }
+
+    await conn.query('DELETE FROM Orders WHERE user_id = ?', [id]);
+    const [result] = await conn.query('DELETE FROM Users WHERE user_id = ?', [id]);
+    await conn.commit();
+    return result.affectedRows > 0;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
 export async function getUserByUsername(username) {
   const [rows] = await pool.query(
     'SELECT user_id, username, password, email, user_role, user_avatar, created_at FROM Users WHERE username = ?',

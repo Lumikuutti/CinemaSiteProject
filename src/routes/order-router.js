@@ -19,6 +19,6 @@ router.get('/', requireAdmin, getOrders);
 router.get('/:id', requireAuth, getOrder); // own order, or any for admins
 router.post('/', requireAuth, addOrder);
 router.put('/:id', requireAdmin, updateOrder);
-router.delete('/:id', requireAdmin, deleteOrder);
+router.delete('/:id', requireAuth, deleteOrder); // own order, or any for admins
 
 export default router;

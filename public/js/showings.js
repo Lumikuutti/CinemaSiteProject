@@ -17,10 +17,16 @@ const showingDialogClose = document.getElementById('showing-dialog-close');
 
 let allShowings = [];
 let dateMode = 'all';
+let posterByMovieId = new Map();
+
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
 
 function formatTime(dateStr) {
   const d = new Date(dateStr);
-  return d.toLocaleString([], {
+  const locale = window.i18n?.getCurrentLang() === 'fi' ? 'fi-FI' : 'en-GB';
+  return d.toLocaleString(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'numeric',
@@ -54,10 +60,10 @@ async function openShowingDialog(s) {
   showingDialogTitle.textContent = s.movie_name;
   showingDialogInfo.replaceChildren();
 
-  addInfo('Time', formatTime(s.showing_date));
-  addInfo('Venue', `${s.venue_name} (${s.city})`);
-  addInfo('Screen', s.screen_name);
-  addInfo('Price', `${s.movie_ticket_price} €`);
+  addInfo(tr('showings.time', 'Time'), formatTime(s.showing_date));
+  addInfo(tr('showings.venue', 'Venue'), `${s.venue_name} (${s.city})`);
+  addInfo(tr('showings.screen', 'Screen'), s.screen_name);
+  addInfo(tr('showings.price', 'Price'), `${s.movie_ticket_price} €`);
 
   let remaining = Number(s.showing_available_tickets ?? s.showing_max_tickets);
   let maxTickets = Number(s.showing_max_tickets);
@@ -71,7 +77,7 @@ async function openShowingDialog(s) {
     }
   } catch {}
 
-  addInfo('Tickets Left', `${remaining} / ${maxTickets}`);
+  addInfo(tr('showings.ticketsLeft', 'Tickets Left'), `${remaining} / ${maxTickets}`);
 
   if (remaining > 0) {
     showingBuyLink.hidden = false;
@@ -98,10 +104,11 @@ function buildFilters(showings) {
     }
   }
 
+  const prevSelectedMovie = movieFilter.value;
   const movieOptions = [
     Object.assign(document.createElement('option'), {
       value: '',
-      textContent: 'All Movies',
+      textContent: tr('showings.allMovies', 'All Movies'),
     }),
     ...[...movies.entries()].map(([id, name]) => {
       const opt = document.createElement('option');
@@ -113,21 +120,25 @@ function buildFilters(showings) {
   movieFilter.replaceChildren(...movieOptions);
 
   const initialMovieId = new URLSearchParams(window.location.search).get('movie_id');
-  if (initialMovieId && movies.has(Number(initialMovieId))) {
+  if (prevSelectedMovie) {
+    movieFilter.value = prevSelectedMovie;
+  } else if (initialMovieId && movies.has(Number(initialMovieId))) {
     movieFilter.value = initialMovieId;
   }
 
-  const venueCheckboxes = [...venues.entries()].map(([id, labelText]) => {
-    const label = document.createElement('label');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.value = id;
-    cb.checked = true;
-    cb.addEventListener('change', renderShowings);
-    label.append(cb, ' ' + labelText + ' ');
-    return label;
-  });
-  venueFilters.replaceChildren(...venueCheckboxes);
+  if (venueFilters.children.length === 0) {
+    const venueCheckboxes = [...venues.entries()].map(([id, labelText]) => {
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = id;
+      cb.checked = true;
+      cb.addEventListener('change', renderShowings);
+      label.append(cb, ' ' + labelText + ' ');
+      return label;
+    });
+    venueFilters.replaceChildren(...venueCheckboxes);
+  }
 }
 
 function getSelectedVenues() {
@@ -139,7 +150,6 @@ function matchesDateFilter(dateStr) {
   const now = new Date();
   const showingDate = new Date(dateStr);
 
-  // Näytetään vain tulevat näytökset
   if (showingDate < now) return false;
 
   if (dateMode === 'today') {
@@ -147,8 +157,7 @@ function matchesDateFilter(dateStr) {
   }
 
   if (dateMode === 'week') {
-    // Kuluvan viikon sunnuntain loppuun asti (maanantai = viikon 1. päivä)
-    const dayOfWeek = (now.getDay() + 6) % 7; // Mon=0 ... Sun=6
+    const dayOfWeek = (now.getDay() + 6) % 7;
     const endOfWeek = new Date(now);
     endOfWeek.setDate(now.getDate() + (6 - dayOfWeek));
     endOfWeek.setHours(23, 59, 59, 999);
@@ -169,23 +178,36 @@ function matchesDateFilter(dateStr) {
 function renderShowingCard(s) {
   const card = document.createElement('button');
   card.type = 'button';
+  card.className = 'card showing-card';
 
-  const title = document.createElement('strong');
+  const posterSrc = s.movie_poster || posterByMovieId.get(Number(s.movie_id));
+  if (posterSrc) {
+    const img = document.createElement('img');
+    img.src = posterSrc;
+    img.alt = s.movie_name;
+    card.appendChild(img);
+  }
+
+  const title = document.createElement('h3');
+  title.className = 'card-title';
   title.textContent = s.movie_name;
 
-  const time = document.createElement('span');
+  const details = document.createElement('div');
+  details.className = 'card-details';
+
+  const time = document.createElement('p');
   time.textContent = formatTime(s.showing_date);
 
-  const place = document.createElement('span');
-  place.textContent = `${s.venue_name} - ${s.screen_name} (${s.movie_ticket_price} €)`;
+  const place = document.createElement('p');
+  place.textContent = `${s.venue_name} - ${s.screen_name}`;
 
-  card.append(
-    title,
-    document.createElement('br'),
-    time,
-    document.createElement('br'),
-    place
-  );
+  const ticketsLeft = s.showing_available_tickets ?? s.showing_max_tickets;
+  const priceAndTickets = document.createElement('p');
+  priceAndTickets.className = 'card-meta';
+  priceAndTickets.textContent = `${s.movie_ticket_price} € • ${tr('showings.tickets', 'Tickets')}: ${ticketsLeft} / ${s.showing_max_tickets}`;
+
+  details.append(time, place, priceAndTickets);
+  card.append(title, details);
   card.addEventListener('click', () => openShowingDialog(s));
   return card;
 }
@@ -203,7 +225,7 @@ function renderShowings() {
 
   if (filtered.length === 0) {
     const p = document.createElement('p');
-    p.textContent = 'No showings match the selected filters.';
+    p.textContent = tr('showings.noMatching', 'No showings match the selected filters.');
     showingsContainer.replaceChildren(p);
     return;
   }
@@ -253,14 +275,30 @@ weekBtn.addEventListener('click', () => {
 
 async function init() {
   try {
-    const res = await fetch(API);
-    if (!res.ok) throw new Error();
-    allShowings = await res.json();
+    const [showingsRes, moviesRes] = await Promise.all([
+      fetch(API),
+      fetch('/api/movies'),
+    ]);
+    if (!showingsRes.ok) throw new Error();
+
+    if (moviesRes.ok) {
+      const movies = await moviesRes.json();
+      posterByMovieId = new Map(movies.map((m) => [Number(m.movie_id), m.movie_poster]));
+    }
+
+    allShowings = await showingsRes.json();
     buildFilters(allShowings);
     renderShowings();
   } catch {
-    showingsContainer.textContent = 'Could not load showings.';
+    showingsContainer.textContent = tr('showings.loadError', 'Could not load showings.');
   }
 }
+
+window.addEventListener('language-changed', () => {
+  if (movieFilter.options.length > 0) {
+    movieFilter.options[0].textContent = tr('showings.allMovies', 'All Movies');
+  }
+  renderShowings();
+});
 
 init();

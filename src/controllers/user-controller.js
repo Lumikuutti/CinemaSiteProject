@@ -156,6 +156,13 @@ export async function deleteUser(req, res) {
     if (existing) await removeAvatarFile(existing.user_avatar);
     res.status(204).end();
   } catch (err) {
+    if (err.code === 'LAST_ADMIN') {
+      return res.status(409).json({
+        code: 'LAST_ADMIN',
+        error:
+          'At least one admin account must always exist. To delete this admin account, go to Admin Tools -> Manage Users and create another admin account first.',
+      });
+    }
     if (err.code === 'ER_ROW_IS_REFERENCED_2') {
       return res.status(409).json({ error: 'Cannot delete user with existing orders' });
     }

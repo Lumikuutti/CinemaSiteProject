@@ -10,6 +10,10 @@ const passwordHint = document.getElementById('password-hint');
 
 let editingId = null;
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function show(text) {
   message.textContent = text;
 }
@@ -21,17 +25,17 @@ function cell(text) {
 }
 
 function renderRow(u) {
-  const tr = document.createElement('tr');
+  const trEl = document.createElement('tr');
   const actionTd = document.createElement('td');
 
   const edit = document.createElement('button');
   edit.type = 'button';
-  edit.textContent = 'Edit';
+  edit.textContent = tr('common.edit', 'Edit');
   edit.addEventListener('click', () => startEdit(u));
 
   const del = document.createElement('button');
   del.type = 'button';
-  del.textContent = 'Delete';
+  del.textContent = tr('common.delete', 'Delete');
   del.addEventListener('click', () => deleteUser(u));
 
   actionTd.append(edit, ' ', del);
@@ -40,7 +44,7 @@ function renderRow(u) {
     ? new Date(u.created_at).toLocaleDateString('fi-FI')
     : '';
 
-  tr.append(
+  trEl.append(
     cell(u.user_id),
     cell(u.username),
     cell(u.email),
@@ -48,7 +52,7 @@ function renderRow(u) {
     cell(createdDate),
     actionTd
   );
-  return tr;
+  return trEl;
 }
 
 async function loadUsers() {
@@ -62,14 +66,14 @@ async function loadUsers() {
     if (!res.ok) throw new Error();
     const users = await res.json();
     rows.replaceChildren(...users.map(renderRow));
-    if (users.length === 0) show('No users yet. Add the first one below.');
+    if (users.length === 0) show(tr('adminUsers.empty', 'No users yet. Add the first one below.'));
   } catch {
-    show('Could not load users.');
+    show(tr('adminUsers.loadError', 'Could not load users.'));
   }
 }
 
 async function deleteUser(u) {
-  if (!confirm(`Delete user "${u.username}"?`)) return;
+  if (!confirm(`${tr('adminUsers.confirmDelete', 'Delete user')} "${u.username}"?`)) return;
 
   const res = await fetch(`${API}/${u.user_id}`, {
     method: 'DELETE',
@@ -84,11 +88,11 @@ async function deleteUser(u) {
       updateAuthUI();
     }
 
-    show(`Deleted "${u.username}".`);
+    show(`${tr('adminUsers.deleted', 'Deleted')} "${u.username}".`);
     loadUsers();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || 'Could not delete the user.');
+    show(err.error || tr('adminUsers.deleteError', 'Could not delete the user.'));
   }
 }
 
@@ -102,8 +106,8 @@ function startEdit(u) {
   passwordInput.required = false;
   passwordHint.hidden = false;
 
-  formTitle.textContent = `Edit user: ${u.username}`;
-  submitBtn.textContent = 'Save changes';
+  formTitle.textContent = `${tr('adminUsers.editTitle', 'Edit user')}: ${u.username}`;
+  submitBtn.textContent = tr('common.saveChanges', 'Save changes');
   cancelBtn.hidden = false;
   show('');
   form.scrollIntoView({ behavior: 'smooth' });
@@ -114,8 +118,8 @@ function resetForm() {
   form.reset();
   passwordInput.required = true;
   passwordHint.hidden = true;
-  formTitle.textContent = 'Add a user';
-  submitBtn.textContent = 'Add user';
+  formTitle.textContent = tr('adminUsers.addTitle', 'Add a user');
+  submitBtn.textContent = tr('adminUsers.addBtn', 'Add user');
   cancelBtn.hidden = true;
 }
 
@@ -149,14 +153,20 @@ form.addEventListener('submit', async (e) => {
     }
 
     resetForm();
-    show(editing ? 'User updated.' : 'User added.');
+    show(editing ? tr('adminUsers.updated', 'User updated.') : tr('adminUsers.added', 'User added.'));
     loadUsers();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || (editing ? 'Could not update the user.' : 'Could not add the user.'));
+    show(
+      err.error ||
+        (editing
+          ? tr('adminUsers.updateError', 'Could not update the user.')
+          : tr('adminUsers.addError', 'Could not add the user.'))
+    );
   }
 });
 
 window.addEventListener('auth-changed', loadUsers);
+window.addEventListener('language-changed', loadUsers);
 
 loadUsers();

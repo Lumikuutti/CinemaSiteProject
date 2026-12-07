@@ -4,21 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="css/home.css" />
-    <title>Manage Orders</title>
+    <title data-i18n="adminOrders.title">Manage Orders</title>
   </head>
   <body>
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
         <a href="admin-tools.html">
-          <button class="exit_btn" type="button">Exit</button>
+          <button class="exit_btn" type="button" data-i18n="nav.exit">Exit</button>
         </a>
         <h1>Manage Orders</h1>
         <div class="login-logout">
-        <span id="nav-username" hidden></span>
-        <button id="logout-btn" type="button" hidden>Logout</button>
-        <button id="login-open-btn" type="button">Login</button>
-        <button id="register-open-btn" type="button" hidden>Register</button></div>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" hidden data-i18n="nav.register">Register</button>
+        </div>
       </div>
       <div class="banner-space">
         <div id="banner"></div>
@@ -28,21 +29,21 @@
     </div>
 
     <div id="admin-guard" hidden>
-      <p>Admin access required. Please log in with an administrator account to view and manage this page.</p>
+      <p data-i18n="admin.guardText">Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
 
     <div class="main" hidden>
-      <h1>Orders</h1>
+      <h1 data-i18n="adminOrders.heading">Orders</h1>
 
       <table border="1">
         <thead>
           <tr>
-            <th>Order #</th>
-            <th>User</th>
-            <th>Movie</th>
-            <th>Showing</th>
-            <th>Venue</th>
-            <th>Ordered</th>
+            <th data-i18n="adminOrders.colOrder">Order #</th>
+            <th data-i18n="adminOrders.colUser">User</th>
+            <th data-i18n="adminOrders.colMovie">Movie</th>
+            <th data-i18n="adminOrders.colShowing">Showing</th>
+            <th data-i18n="adminOrders.colVenue">Venue</th>
+            <th data-i18n="adminOrders.colOrdered">Ordered</th>
             <th></th>
           </tr>
         </thead>
@@ -50,17 +51,17 @@
       </table>
 
       <form id="edit-form" hidden>
-        <h2 id="form-title">Edit order</h2>
+        <h2 id="form-title" data-i18n="adminOrders.editTitle">Edit order</h2>
         <label>
-          User
+          <span data-i18n="adminOrders.colUser">User</span>
           <select id="user-select" required></select>
         </label><br />
         <label>
-          Showing
+          <span data-i18n="adminOrders.colShowing">Showing</span>
           <select id="showing-select" required></select>
         </label><br />
-        <button type="submit">Save changes</button>
-        <button type="button" id="cancel-btn">Cancel</button>
+        <button type="submit" data-i18n="common.saveChanges">Save changes</button>
+        <button type="button" id="cancel-btn" data-i18n="common.cancel">Cancel</button>
       </form>
 
       <p id="message" role="status"></p>
@@ -68,111 +69,25 @@
 
     <dialog id="login">
       <div>
-        <h2>Login</h2>
+        <h2 data-i18n="auth.loginTitle">Login</h2>
         <button class="close-btn" id="close-login" type="button" aria-label="Close">&times;</button>
       </div>
-
       <form id="login-form">
         <div>
-          <label for="login-username">Username</label>
-          <input
-            id="login-username"
-            name="username"
-            type="text"
-            autocomplete="username"
-            placeholder="Username"
-            required
-          />
+          <label for="login-username" data-i18n="auth.username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Username" data-i18n-placeholder="auth.username" required />
         </div>
-
         <div>
-          <label for="login-password">Password</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Password"
-            required
-          />
+          <label for="login-password" data-i18n="auth.password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Password" data-i18n-placeholder="auth.password" required />
         </div>
-
-        <button class="submit-btn" type="submit">Log in</button>
+        <button class="submit-btn" type="submit" data-i18n="auth.logInBtn">Log in</button>
         <p id="login-message" role="status"></p>
       </form>
     </dialog>
 
-    <dialog id="register">
-      <div>
-        <h2>Register</h2>
-        <button class="close-btn"  id="close-register" type="button" aria-label="Close">&times;</button>
-      </div>
-
-      <p><small><span aria-hidden="true">*</span> Required field</small></p>
-
-      <form id="register-form">
-        <div>
-          <label for="register-username">Username <span aria-hidden="true">*</span></label>
-          <input
-            id="register-username"
-            name="username"
-            type="text"
-            autocomplete="username"
-            placeholder="3–50 characters"
-            minlength="3"
-            maxlength="50"
-            required
-          />
-        </div>
-
-        <div>
-          <label for="register-email">Email <span aria-hidden="true">*</span></label>
-          <input
-            id="register-email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            placeholder="name@example.fi / .com"
-            pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$"
-            title="Email must contain @ and end with .fi or .com"
-            required
-          />
-        </div>
-
-        <div>
-          <label for="register-password">Password <span aria-hidden="true">*</span></label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            autocomplete="new-password"
-            aria-describedby="password-rules"
-            minlength="8"
-            required
-          />
-          <br />
-          <small id="password-rules">
-            At least 8 characters, including at least one number and one special character.
-          </small>
-        </div>
-
-        <div>
-          <label for="register-password-confirm">Confirm Password <span aria-hidden="true">*</span></label>
-          <input
-            id="register-password-confirm"
-            name="password-confirm"
-            type="password"
-            autocomplete="new-password"
-            required
-          />
-        </div>
-
-        <button class="submit-btn" type="submit">Create account</button>
-        <p id="register-message" role="status"></p>
-      </form>
-    </dialog>
-
     <footer></footer>
+    <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/orders-admin.js"></script>
   </body>

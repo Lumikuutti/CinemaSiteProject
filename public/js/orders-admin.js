@@ -9,6 +9,10 @@ const message = document.getElementById('message');
 
 let editingId = null;
 
+function tr(key, fallback) {
+  return window.i18n ? window.i18n.t(key, fallback) : fallback;
+}
+
 function show(text) {
   message.textContent = text;
 }
@@ -24,22 +28,22 @@ function formatDate(value) {
 }
 
 function renderRow(o) {
-  const tr = document.createElement('tr');
+  const trEl = document.createElement('tr');
   const actionTd = document.createElement('td');
 
   const edit = document.createElement('button');
   edit.type = 'button';
-  edit.textContent = 'Edit';
+  edit.textContent = tr('common.edit', 'Edit');
   edit.addEventListener('click', () => startEdit(o));
 
   const del = document.createElement('button');
   del.type = 'button';
-  del.textContent = 'Delete';
+  del.textContent = tr('common.delete', 'Delete');
   del.addEventListener('click', () => deleteOrder(o));
 
   actionTd.append(edit, ' ', del);
 
-  tr.append(
+  trEl.append(
     cell(o.order_id),
     cell(o.username),
     cell(o.movie_name),
@@ -48,7 +52,7 @@ function renderRow(o) {
     cell(formatDate(o.created_at)),
     actionTd
   );
-  return tr;
+  return trEl;
 }
 
 async function loadOrders() {
@@ -60,15 +64,15 @@ async function loadOrders() {
   try {
     const res = await fetch(API, { headers: authHeaders() });
     if (res.status === 401 || res.status === 403) {
-      show('Admin login required, or your login has expired. Please log in again.');
+      show(tr('adminOrders.adminExpired', 'Admin login required, or your login has expired. Please log in again.'));
       return;
     }
     if (!res.ok) throw new Error();
     const orders = await res.json();
     rows.replaceChildren(...orders.map(renderRow));
-    if (orders.length === 0) show('No orders yet.');
+    if (orders.length === 0) show(tr('adminOrders.empty', 'No orders yet.'));
   } catch {
-    show('Could not load orders. Check that the server is running.');
+    show(tr('adminOrders.loadError', 'Could not load orders. Check that the server is running.'));
   }
 }
 
@@ -97,12 +101,12 @@ async function loadChoices() {
       )
     );
   } catch {
-    show('Could not load users or showings for the edit form.');
+    show(tr('adminOrders.loadChoicesError', 'Could not load users or showings for the edit form.'));
   }
 }
 
 async function deleteOrder(o) {
-  if (!confirm(`Delete order #${o.order_id} (${o.username}, ${o.movie_name})?`)) return;
+  if (!confirm(`${tr('adminOrders.confirmDelete', 'Delete order')} #${o.order_id} (${o.username}, ${o.movie_name})?`)) return;
 
   const res = await fetch(`${API}/${o.order_id}`, {
     method: 'DELETE',
@@ -110,11 +114,11 @@ async function deleteOrder(o) {
   });
   if (res.ok) {
     if (editingId === o.order_id) resetForm();
-    show(`Deleted order #${o.order_id}. That seat is available again.`);
+    show(tr('adminOrders.deleted', 'Order deleted. That seat is available again.'));
     loadOrders();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || 'Could not delete the order.');
+    show(err.error || tr('adminOrders.deleteError', 'Could not delete the order.'));
   }
 }
 
@@ -122,7 +126,7 @@ function startEdit(o) {
   editingId = o.order_id;
   userSelect.value = o.user_id;
   showingSelect.value = o.showings_id;
-  formTitle.textContent = `Edit order #${o.order_id}`;
+  formTitle.textContent = `${tr('adminOrders.editTitle', 'Edit order')} #${o.order_id}`;
   form.hidden = false;
   show('');
   form.scrollIntoView({ behavior: 'smooth' });
@@ -153,11 +157,11 @@ form.addEventListener('submit', async (e) => {
 
   if (res.ok) {
     resetForm();
-    show('Order updated.');
+    show(tr('adminOrders.updated', 'Order updated.'));
     loadOrders();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || 'Could not update the order.');
+    show(err.error || tr('adminOrders.updateError', 'Could not update the order.'));
   }
 });
 
@@ -172,5 +176,6 @@ function initOrdersAdmin() {
 }
 
 window.addEventListener('auth-changed', initOrdersAdmin);
+window.addEventListener('language-changed', loadOrders);
 
 initOrdersAdmin();
