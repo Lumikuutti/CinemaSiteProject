@@ -91,7 +91,7 @@ body {
 
 #banner {
     flex: 3;
-    background-image: url(../images/cinema_vault_banner_placeholder.png);
+    background-image: url(../images/cinema_vault_banner.png);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: right;
