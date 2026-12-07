@@ -47,14 +47,6 @@ a {
     color: var(--coffee);
 }
 
-button {
-    background-color: var(--harvest-gold);
-    color: var(--coffee);
-    border: 2px solid var(--coffee);
-    border-radius: 10px;
-    padding: 0.3em;
-}
-
 #header {
   display: contents;
 }
@@ -108,6 +100,10 @@ button {
 .login-logout button {
   margin: 0.3em;
   padding: 1em;
+}
+
+.login-logout .dropbtn{
+  margin: 0;
 }
 
 #nav-username {
@@ -234,6 +230,10 @@ button {
 
 .main > * {
   padding: 1em;
+}
+
+.main table {
+  padding: 0;
 }
 
 .main p a, #admin-guard a, .main ul li a{
@@ -647,4 +647,185 @@ footer > p {
 
 #add-form label[hidden], #add-form input[hidden]{
   display: none;
+}
+
+@media screen and (max-width: 1100px) {
+  #banner, #banner2 {
+    display: none;
+  }
+
+  .links,  #nav .login-logout > a, #nav-username, #logout-btn{
+    display: none;
+  }
+  
+  .dropbtn {
+  background-color: var(--harvest-gold);
+  color: var(--dark-coffee);
+  padding: 1em;
+  margin: 0;
+  min-width: 100px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  border: 2px solid var(--coffee);
+  height: 90%;
+}
+
+.dropdown {
+  position: relative;
+  display: flex;
+  margin: 0.3em;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: var(--dark-coffee);
+  min-width: 100px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+}
+
+.dropdown-content a {
+  color: var(--black);
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+}
+
+.dropdown-content button {
+  border-radius: 0;
+  width: 100%;
+  margin: 0;
+  background-color: var(--dark-coffee);
+  color: var(--harvest-gold);
+}
+
+.dropdown-content button:hover {
+  background-color: var(--harvest-gold);
+  color: var(--dark-coffee);
+}
+
+.dropdown-content a[hidden] {
+  display: none;
+}
+
+.dropdown-content a:hover {
+  background-color: var(--harvest-gold);
+}
+
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown:hover .dropbtn {
+  background-color: var(--dark-coffee)}
+
+}
+
+@media screen and (max-width: 785px) {
+
+  .side1, .side2 {
+    display: none;
+  }
+
+  .main, #header, #nav, .no-clip, .banner-space, footer, #admin-guard {
+    width: 100%;
+  }
+
+  #nav h1 {
+    font-size: large;
+    margin-right: 0.5em;
+  }
+
+  .banner-space h1 {
+    text-align: center;
+    font-size: large;
+  }
+
+  #age-filters {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+  }
+
+  #search {
+    max-width: 500px;
+  }
+
+  #search > *{
+    max-width: 80%;
+    display: flex;
+  }
+}
+
+@media screen and (max-width: 650px) {
+
+  .nav-avatar {
+    display: none;
+  }
+
+  #nav a {
+    padding: 0.5em;
+    align-self: center;
+  }
+
+  .stars {
+    font-size: smaller;
+  }
+
+  #search > * {
+    flex-direction: column;
+  }
+
+  .main table {
+    max-width: 300px;
+  }
+
+  th, td {
+    font-size: small;
+  }
+}
+
+@media screen and (max-width: 460px) {
+  #logo {
+    display: none;
+  }
+
+  th, td{
+    padding: 1px;
+  }
+
+  .stars {
+    font-size: x-small;
+  }
+
+  #search {
+    max-width: 300px;
+  }
+  
+  #showings {
+    max-width: 150px;
+  }
+
+  .card img {
+    display: none;
+  }
+
+  .showing-card{
+    max-width: 150px;
+  }
+
+  th, td {
+    padding: 0.2em;
+    font-size: x-small;
+  }
+
+  td button {
+    font-size: xx-small;
+  }
+
+  .main {
+    border: none;
+  }
 }
