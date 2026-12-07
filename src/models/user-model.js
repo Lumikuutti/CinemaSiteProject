@@ -1,4 +1,5 @@
 import pool from '../utils/database.js';
+import { hashPassword } from '../utils/password.js';
 
 export async function getAllUsers() {
   const [rows] = await pool.query(
@@ -16,21 +17,23 @@ export async function getUserById(id) {
 }
 
 export async function createUser(u) {
+  const passwordHash = await hashPassword(u.password);
   const [result] = await pool.query(
     `INSERT INTO Users (username, password, email, user_role, user_avatar)
      VALUES (?, ?, ?, ?, ?)`,
-    [u.username, u.password, u.email, u.user_role ?? 'user', u.user_avatar ?? null]
+    [u.username, passwordHash, u.email, u.user_role ?? 'user', u.user_avatar ?? null]
   );
   return result.insertId;
 }
 
 export async function updateUser(id, u) {
   if (u.password) {
+    const passwordHash = await hashPassword(u.password);
     const [result] = await pool.query(
       `UPDATE Users
        SET username = ?, password = ?, email = ?, user_role = ?, user_avatar = ?
        WHERE user_id = ?`,
-      [u.username, u.password, u.email, u.user_role ?? 'user', u.user_avatar ?? null, id]
+      [u.username, passwordHash, u.email, u.user_role ?? 'user', u.user_avatar ?? null, id]
     );
     return result.affectedRows > 0;
   }
@@ -86,4 +89,8 @@ export async function getUserByUsername(username) {
     [username]
   );
   return rows[0] ?? null;
+}
+
+export async function setPasswordHash(id, passwordHash) {
+  await pool.query('UPDATE Users SET password = ? WHERE user_id = ?', [passwordHash, id]);
 }

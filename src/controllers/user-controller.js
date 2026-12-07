@@ -3,6 +3,7 @@ import path from 'path';
 import * as User from '../models/user-model.js';
 import { UPLOAD_DIR } from '../middlewares/upload.js';
 import jwt from 'jsonwebtoken';
+import { hashPassword, isHashed, verifyPassword } from '../utils/password.js';
 
 async function removeAvatarFile(avatarPath) {
   if (!avatarPath || !avatarPath.startsWith('/uploads/')) return;
@@ -39,6 +40,10 @@ function validateUserFields({ username, email, password }, requirePassword = tru
 
     if (pwd.length < 8 || !hasNumber || !hasSpecialChar) {
       return 'Password must be at least 8 characters and include a number and a special character.';
+    }
+    // bcrypt only uses the first 72 bytes of the input
+    if (Buffer.byteLength(pwd, 'utf8') > 72) {
+      return 'Password must be at most 72 bytes long.';
     }
   }
 
@@ -177,8 +182,13 @@ export async function loginUser(req, res) {
   }
 
   const user = await User.getUserByUsername(username);
-  if (!user || user.password !== password) {
+  if (!user || !(await verifyPassword(password, user.password))) {
     return res.status(401).json({ error: 'Invalid username or password' });
+  }
+
+  // Upgrade legacy plain-text passwords to bcrypt on successful login
+  if (!isHashed(user.password)) {
+    await User.setPasswordHash(user.user_id, await hashPassword(password));
   }
 
   const { password: _, ...safeUser } = user;
