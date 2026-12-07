@@ -229,11 +229,11 @@ button {
     padding: 1em;
 }
 
-.main p a {
+.main p a, #admin-guard a{
     color: var(--harvest-gold);
 }
 
-.main[hidden], #admin-guard {
+.main[hidden], #admin-guard[hidden]{
     display: none;
 }
 
