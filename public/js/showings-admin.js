@@ -201,7 +201,20 @@ async function deleteShowing(s) {
     loadShowings();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || tr('adminShowings.deleteError', 'Could not delete the showing.'));
+    if (
+      res.status === 409 ||
+      err.code === 'SHOWING_HAS_ORDERS' ||
+      err.error === 'Cannot delete a showing that has orders'
+    ) {
+      show(
+        tr(
+          'adminShowings.hasOrdersError',
+          'Cannot delete a showing that has orders.'
+        )
+      );
+    } else {
+      show(err.error || tr('adminShowings.deleteError', 'Could not delete the showing.'));
+    }
   }
 }
 

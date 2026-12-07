@@ -85,7 +85,16 @@ async function deleteMovie(m) {
     loadMovies();
   } else {
     const err = await res.json().catch(() => ({}));
-    show(err.error || tr('adminMovies.deleteError', 'Could not delete the movie.'));
+    if (res.status === 409 || err.code === 'MOVIE_HAS_SHOWINGS') {
+      show(
+        tr(
+          'adminMovies.hasShowingsError',
+          'A movie that already has showings cannot be deleted.'
+        )
+      );
+    } else {
+      show(err.error || tr('adminMovies.deleteError', 'Could not delete the movie.'));
+    }
   }
 }
 
