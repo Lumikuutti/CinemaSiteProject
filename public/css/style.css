@@ -91,6 +91,27 @@ body {
     padding: 1em;
 }
 
+#nav-username {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--orange);
+    font-weight: bold;
+    margin-right: 0.5em;
+}
+
+#nav-username[hidden] {
+    display: none;
+}
+
+.nav-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--orange);
+}
+
 .close-btn {
     position: absolute;
     top: 0.3em;
@@ -111,6 +132,11 @@ body {
 
 #nav a:hover {
     color: var(--tan);
+}
+
+#user {
+    display: flex;
+    justify-content: flex-end;
 }
 
 #nav h1 {
@@ -446,7 +472,32 @@ dialog::backdrop {
 
 footer {
     width: 75%;
-    height: 120px;
-    background-color: var(--stone-brown);
+        min-height: 120px;
+    height: auto;
+    background-color: var(--dusty-taupe);
+    color: var(--dark-coffee);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1em;
     margin-bottom: 0;
 }
+
+.footer-title {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin: 0 0 0.4em;
+}
+
+.footer-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em 2em;
+}
+
+.footer-content p,
+footer > p {
+    margin: 0.25em 0;}

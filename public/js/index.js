@@ -94,6 +94,30 @@ function matchesAgeFilter(m) {
   return true;
 }
 
+function matchesTitleSearch(movieName, query) {
+  if (!query) return true;
+
+  const title = movieName.toLowerCase();
+  if (title.includes(query)) return true;
+
+  const titleWords = title.split(/[^a-zåäö0-9]+/).filter(Boolean);
+  const queryWords = query.split(/[^a-zåäö0-9]+/).filter(Boolean);
+
+  if (queryWords.length === 0) return true;
+
+  return queryWords.every((qWord) => {
+    if (title.includes(qWord)) return true;
+
+    // Tarkistetaan yhteinen sanavartalo (väh. 4 merkkiä) suomen taivutusmuotoja varten (esim. "talvi" -> "talven")
+    if (qWord.length >= 4) {
+      const stem = qWord.slice(0, -1);
+      return titleWords.some((tWord) => tWord.startsWith(stem));
+    }
+
+    return false;
+  });
+}
+
 ageRadios.forEach((radio) => {
   radio.addEventListener('change', () => {
     selectedAge = radio.value;
@@ -105,7 +129,7 @@ function renderMovies() {
   const query = searchInput.value.trim().toLowerCase();
 
   const filtered = allMovies.filter((m) => {
-    const matchesTitle = !query || m.movie_name.toLowerCase().startsWith(query);
+    const matchesTitle = matchesTitleSearch(m.movie_name, query);
     const matchesAge = matchesAgeFilter(m);
     return matchesTitle && matchesAge;
   });

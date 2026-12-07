@@ -10,6 +10,11 @@
   "nav.loggedInAs": "Logged in as",
   "nav.exit": "Exit",
 
+  "footer.company": "Cinema Vault",
+  "footer.addressLabel": "Main Office:",
+  "footer.phoneLabel": "Phone:",
+  "footer.emailLabel": "Customer Service:",
+
   "common.close": "Close",
   "common.cancel": "Cancel",
   "common.saveChanges": "Save changes",
@@ -187,6 +192,7 @@
   "adminMovies.confirmDelete": "Delete",
   "adminMovies.deleted": "Deleted",
   "adminMovies.deleteError": "Could not delete the movie.",
+  "adminMovies.hasShowingsError": "A movie that already has showings cannot be deleted.",
   "adminMovies.keepingPoster": "Keeping current poster",
   "adminMovies.replacePosterHint": "Choose a new poster only if you want to replace the current one.",
   "adminMovies.choosePosterError": "Please choose a poster image.",
@@ -225,6 +231,7 @@
   "adminShowings.past": "Past showings",
   "adminShowings.emptyUpcoming": "No upcoming showings. Add one below.",
   "adminShowings.emptyPast": "No past showings.",
+  "adminShowings.hasOrdersError": "Cannot delete a showing that has orders.",
 
   "adminOrders.title": "Manage Orders",
   "adminOrders.heading": "Orders",
