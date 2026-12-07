@@ -229,7 +229,7 @@ button {
     padding: 1em;
 }
 
-.main p a, #admin-guard a{
+.main p a, #admin-guard a, .main ul li a{
     color: var(--harvest-gold);
 }
 
@@ -239,6 +239,31 @@ button {
 
 #search {
     margin-top: 2em;
+}
+
+.main #search {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 500px;
+}
+
+.main #search > * {
+    padding: 1em;
+}
+
+table {
+    background-color: var(--dark-coffee);
+    border: 2px solid var(--tan);
+}
+
+th, td {
+    padding: 0.5em;
+}
+
+tr:hover {
+    background-color: var(--coffee);
 }
 
 .active-page {
@@ -354,9 +379,9 @@ button {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    background-color: aquamarine;
-    color: black;
-    border: 2px solid aqua;
+    background-color: var(--dark-coffee);
+    color: var(--harvest-gold);
+    border: 2px solid var(--coffee);
     border-radius: 10px;
     padding: 1.5em;
     gap: 0.5em;
@@ -394,6 +419,9 @@ button {
 
 dialog {
     border-radius: 10px;
+    background-color: var(--tan);
+    color: var(--black);
+    border-color: var(--dusty-taupe);
 }
 
 dialog h2 {
@@ -423,12 +451,6 @@ dialog p {
 dialog::backdrop {
     backdrop-filter: blur(1px);
     background-color: rgba(255, 255, 255, 0.4);
-}
-
-.movie-showing-dialog {
-    background-color: var(--tan);
-    color: var(--black);
-    border-color: var(--dusty-taupe);
 }
 
 .movie-showing-dialog div {
