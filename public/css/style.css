@@ -74,7 +74,6 @@ body {
 .links {
     display: flex;
     justify-content: space-evenly;
-    align-items: right;
     flex: 4;
     height: 100%;
 }
@@ -98,6 +97,7 @@ body {
     color: var(--orange);
     font-weight: bold;
     margin-right: 0.5em;
+    margin-bottom: 0.5em;
 }
 
 #nav-username[hidden] {
