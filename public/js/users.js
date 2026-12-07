@@ -18,6 +18,9 @@ const avatarBtn = document.getElementById('avatar-btn');
 const avatarName = document.getElementById('avatar-name');
 const editMessage = document.getElementById('edit-message');
 
+const deleteAccountBtn = document.getElementById('delete-account-btn');
+const deleteMessage = document.getElementById('delete-message');
+
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
@@ -211,6 +214,55 @@ profileForm.addEventListener('submit', async (event) => {
     editMessage.textContent = tr('auth.networkError', 'Network error. Please try again.');
   }
 });
+
+if (deleteAccountBtn) {
+  deleteAccountBtn.addEventListener('click', async () => {
+    const user = getLoggedInUser();
+    if (!user || !user.token) {
+      deleteMessage.textContent = tr('profile.loginFirst', 'Please log in first.');
+      return;
+    }
+
+    if (
+      !confirm(
+        tr(
+          'profile.confirmDelete',
+          'Are you sure you want to permanently delete your account? All your orders will be cancelled.'
+        )
+      )
+    ) {
+      return;
+    }
+
+    deleteAccountBtn.disabled = true;
+    deleteMessage.textContent = tr('profile.deleting', 'Deleting account...');
+
+    try {
+      const res = await fetch(`/api/users/${user.user_id}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      });
+
+      if (res.ok) {
+        localStorage.removeItem('user');
+        updateAuthUI();
+        window.location.href = 'index.html';
+        return;
+      }
+
+      if (res.status === 401) {
+        deleteMessage.textContent = tr('orders.loginExpired', 'Your login has expired. Please log in again.');
+      } else {
+        const err = await res.json().catch(() => ({}));
+        deleteMessage.textContent = err.error || tr('profile.deleteError', 'Could not delete account.');
+      }
+    } catch {
+      deleteMessage.textContent = tr('auth.networkError', 'Network error. Please try again.');
+    }
+
+    deleteAccountBtn.disabled = false;
+  });
+}
 
 window.addEventListener('auth-changed', loadProfile);
 window.addEventListener('language-changed', loadProfile);

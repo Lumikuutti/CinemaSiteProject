@@ -10,6 +10,6 @@ router.post('/', addUser);
 router.get('/', requireAdmin, getUsers);
 router.get('/:id', requireAuth, requireSelfOrAdmin, getUser);
 router.put('/:id', requireAuth, requireSelfOrAdmin, avatarUpload, updateUser);
-router.delete('/:id', requireAdmin, deleteUser);
+router.delete('/:id', requireAuth, requireSelfOrAdmin, deleteUser);
 
 export default router;

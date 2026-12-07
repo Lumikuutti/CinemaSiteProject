@@ -150,6 +150,13 @@
   "profile.saving": "Saving changes...",
   "profile.updateError": "Could not update profile.",
   "profile.updated": "Profile updated.",
+  "profile.deleteTitle": "Delete account",
+  "profile.deleteWarning": "Deleting your account is permanent and will also cancel all your existing orders.",
+  "profile.deleteBtn": "Delete my account",
+  "profile.confirmDelete": "Are you sure you want to permanently delete your account? All your orders will be cancelled.",
+  "profile.deleting": "Deleting account...",
+  "profile.deleteError": "Could not delete account.",
+  "profile.lastAdminError": "At least one admin account must always exist. To delete this admin account, go to Admin Tools -> Manage Users and create another admin account first.",
 
   "admin.guardText": "Admin access required. Please log in with an administrator account to view and manage this page.",
   "admin.backHome": "Back to Home",

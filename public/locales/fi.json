@@ -150,6 +150,13 @@
   "profile.saving": "Tallennetaan muutoksia...",
   "profile.updateError": "Profiilin päivitys epäonnistui.",
   "profile.updated": "Profiili päivitetty.",
+  "profile.deleteTitle": "Poista tili",
+  "profile.deleteWarning": "Tilin poistaminen on pysyvää, ja samalla kaikki olemassa olevat tilauksesi peruutetaan.",
+  "profile.deleteBtn": "Poista tilini",
+  "profile.confirmDelete": "Haluatko varmasti poistaa tilisi pysyvästi? Kaikki tilauksesi peruutetaan.",
+  "profile.deleting": "Poistetaan tiliä...",
+  "profile.deleteError": "Tilin poistaminen epäonnistui.",
+  "profile.lastAdminError": "Järjestelmässä on aina oltava vähintään yksi ylläpitäjä (admin). Jos haluat poistaa tämän ylläpitäjätilin, siirry Ylläpitotyökalut -> Hallitse käyttäjiä -osioon ja luo ensin toinen ylläpitäjätili.",
 
   "admin.guardText": "Ylläpitäjän oikeudet vaaditaan. Kirjaudu sisään ylläpitäjätilillä nähdäksesi tämän sivun.",
   "admin.backHome": "Takaisin etusivulle",
