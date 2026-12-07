@@ -13,6 +13,7 @@
 @font-face {
     font-family: Glass-Antiqua;
     src: url(../fonts/GlassAntiqua-Regular.ttf);
+    
 }
 
 * {
@@ -26,7 +27,7 @@ body {
     justify-content: center;
     align-items: center;
     background-color: var(--black);
-    font-family: Glass-Antiqua;
+    font-family: Glass-Antiqua, serif;
 }
 
 #header {
