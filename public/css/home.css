@@ -10,6 +10,11 @@
 --dusty-taupe: #968667ff;
 }
 
+@font-face {
+    font-family: Glass-Antiqua;
+    src: url(../fonts/GlassAntiqua-Regular.ttf);
+}
+
 * {
     box-sizing: border-box;
 }
@@ -21,6 +26,7 @@ body {
     justify-content: center;
     align-items: center;
     background-color: var(--black);
+    font-family: Glass-Antiqua;
 }
 
 #header {
@@ -51,6 +57,7 @@ body {
     display: flex;
     flex: 1.5;
     background-color: var(--dark-coffee);
+    font-size: large;
 }
 
 #logo {
@@ -133,6 +140,11 @@ body {
     font-size: large;
 }
 
+.stars h2:hover {
+    cursor: default;
+    transition: 1s;
+    transform: rotate(360deg);
+}
 
 #banner {
     flex: 1;
@@ -151,6 +163,10 @@ body {
     background-position: right;
     transform: scaleX(-1);
     margin: 1em;
+}
+
+.banner-space h1 {
+    align-self: center;
 }
 
 .main {
