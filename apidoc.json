@@ -1,0 +1,12 @@
+{
+  "name": "CinemaSiteProject API",
+  "version": "1.0.0",
+  "description": "REST API for the Cinema Vault site: movies, showings, users and ticket orders.",
+  "title": "CinemaSiteProject API documentation",
+  "url": "http://localhost:3000/api",
+  "order": ["Users", "Movies", "Showings", "Orders"],
+  "template": {
+    "withCompare": false,
+    "withGenerator": true
+  }
+}
