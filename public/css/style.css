@@ -30,6 +30,18 @@ body {
     font-family: Glass-Antiqua, serif;
 }
 
+a {
+    color: var(--coffee);
+}
+
+button {
+    background-color: var(--harvest-gold);
+    color: var(--coffee);
+    border: 2px solid var(--coffee);
+    border-radius: 10px;
+    padding: 0.3em;
+}
+
 #header {
     position: fixed;
     top: 0%;
@@ -39,8 +51,7 @@ body {
     height: 200px;
     background-color: var(--harvest-gold);
     background-image: linear-gradient(to top, var(--harvest-gold), var(--dark-coffee));
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    border-radius: 10px;
     z-index: 30;
 }
 
@@ -53,7 +64,7 @@ body {
 }
 
 #nav {
-    border-radius: 10px;
+    border-radius: 10px 10px 0 0;
     min-height: 30px;
     display: flex;
     flex: 1.5;
@@ -120,8 +131,9 @@ body {
 
 .submit-btn {
     position: absolute;
-    bottom: 16px;
+    bottom: 12px;
     left: 16px;
+    margin-top: 1em;
 }
 
 #nav a {
@@ -156,6 +168,8 @@ body {
     display: flex;
     justify-content: space-between;
     color: var(--orange);
+    border: 5px solid var(--dark-coffee);
+    border-radius: 0 0 10px 10px;
 }
 
 .stars {
@@ -196,7 +210,7 @@ body {
     align-self: center;
 }
 
-.main {
+.main, #admin-guard {
     margin-top: 200px;
     width: 75%;
     height: 100%;
@@ -205,13 +219,18 @@ body {
     flex-direction: column;
     justify-content: space-around;
     align-items: center;
-    background-color: var(--grey-olive);
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    background-color: var(--stone-brown);
+    border: 20px ridge var(--grey-olive);
+    border-radius: 10px;
+    color: var(--tan);
 }
 
 .main > * {
     padding: 1em;
+}
+
+.main p a {
+    color: var(--harvest-gold);
 }
 
 .main[hidden] {
@@ -241,7 +260,7 @@ body {
     align-items: center;
     justify-content: space-between;
     background-color: var(--coffee);
-    color: var(--tan);
+    color: var(--harvest-gold);
     border: 2px solid var(--dark-coffee);
     border-radius: 10px;
     padding: 1em;
@@ -489,8 +508,6 @@ dialog::backdrop {
     background-repeat: repeat-y;
     transform: scaleX(-1);
 }
-
-
 
 footer {
     width: 75%;
