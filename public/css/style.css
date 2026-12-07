@@ -74,6 +74,7 @@ body {
 .login-logout {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     flex: 5;
     height: 100%;
 }
@@ -81,6 +82,27 @@ body {
 .login-logout button {
     margin: 0.3em;
     padding: 1em;
+}
+
+#nav-username {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--orange);
+    font-weight: bold;
+    margin-right: 0.5em;
+}
+
+#nav-username[hidden] {
+    display: none;
+}
+
+.nav-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--orange);
 }
 
 .close-btn {
@@ -108,14 +130,13 @@ body {
 #user {
     display: flex;
     justify-content: flex-end;
-    
 }
+
 .banner-space {
     flex: 3;
     display: flex;
     justify-content: space-between;
 }
-
 
 #banner {
     flex: 1;
@@ -329,7 +350,6 @@ dialog form label {
     display: inline-block;
     width: 40%;
     padding-top: 1em;
-
 }
 
 dialog form input {
@@ -352,13 +372,13 @@ dialog::backdrop {
     align-items: center;
 }
 
-.movie-showing-dialog div .movie-showing-info{
+.movie-showing-dialog div .movie-showing-info {
     width: 300px;
     display: flex;
     flex-wrap: wrap;
 }
 
-.movie-showing-dialog div a{
+.movie-showing-dialog div a {
     padding: 1em;
 }
 
@@ -371,7 +391,6 @@ dialog::backdrop {
     width: 70%;
     text-align: end;
 }
-
 
 footer {
     width: 100%;
