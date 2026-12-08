@@ -11,7 +11,7 @@ const logoutBtn = document.getElementById('logout-btn');
 
 const nav = document.getElementById('nav');
 const navUsername = document.getElementById('nav-username');
-const profileLink = document.getElementById('profile-link');
+const profileLinks = document.querySelectorAll('#profile-link, .profile-link');
 
 const adminGuard = document.getElementById('admin-guard');
 const mainContent = document.querySelector('.main');
@@ -116,13 +116,17 @@ function updateAuthUI() {
   if (user) {
     if (loginOpenBtn) loginOpenBtn.hidden = true;
     if (registerOpenBtn) registerOpenBtn.hidden = true;
-    if (profileLink) profileLink.hidden = false;
+    profileLinks.forEach((link) => {
+      link.hidden = false;
+    });
     if (logoutBtn) logoutBtn.hidden = false;
     renderNavUser(user, isAdminPage);
   } else {
     if (loginOpenBtn) loginOpenBtn.hidden = false;
     if (registerOpenBtn) registerOpenBtn.hidden = false;
-    if (profileLink) profileLink.hidden = true;
+    profileLinks.forEach((link) => {
+      link.hidden = true;
+    });
     if (logoutBtn) logoutBtn.hidden = true;
     if (navUsername) {
       navUsername.hidden = true;
