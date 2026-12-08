@@ -1,3 +1,5 @@
+/* Setting some ground rules all pages play by as a base rule */
+/* Color scheme*/
 :root {
   --tan: #E0C190ff;
   --harvest-gold: #D69A3Dff;
@@ -10,6 +12,7 @@
   --dusty-taupe: #968667ff;
 }
 
+/* Custom font */
 @font-face {
   font-family: Glass-Antiqua;
   src: url(../fonts/GlassAntiqua-Regular.ttf);
@@ -28,6 +31,7 @@ body {
   justify-content: flex-start;
   align-items: center;
   background-color: var(--black);
+  /* Custom font for all element, with a back-up font */
   font-family: Glass-Antiqua, serif;
 }
 
@@ -51,6 +55,7 @@ a {
   display: contents;
 }
 
+/* Extra div to hide main scrolling underneath navigation */
 .no-clip {
    background-color: var(--black);
    width: 75%;
@@ -61,6 +66,7 @@ a {
 }
 
 #nav {
+  /* Nav is stuck to top and lifted off of the rest of the page with z-index to hide the extra div underneath*/
   position: sticky;
   top: 0;
   z-index: 40;
@@ -70,7 +76,6 @@ a {
   display: flex;
   background-color: var(--dark-coffee);
   font-size: large;
-  z-index: 30;
 }
 
 #logo {
@@ -136,10 +141,10 @@ a {
 }
 
 .submit-btn {
-    position: absolute;
-    bottom: 12px;
-    left: 16px;
-    margin-top: 1em;
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  margin-top: 1em;
 }
 
 #nav a {
@@ -187,6 +192,7 @@ a {
 
 .stars h2:hover {
   cursor: default;
+  /* A simple small animation to make the stars sping on hover*/
   transition: 1s;
   transform: rotate(360deg);
 }
@@ -206,6 +212,7 @@ a {
   background-size: contain;
   background-repeat: no-repeat;
   background-position: right;
+  /* Flip the image */
   transform: scaleX(-1);
   margin: 1em;
 }
@@ -234,6 +241,7 @@ a {
   padding: 1em;
 }
 
+/* Exception to the above rule */
 .main table {
   padding: 0;
 }
@@ -337,19 +345,19 @@ tr:hover {
 }
 
 .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    background-color: var(--coffee);
-    color: var(--harvest-gold);
-    border: 2px solid var(--dark-coffee);
-    border-radius: 10px;
-    padding: 1em;
-    cursor: pointer;
-    text-align: center;
-    font: inherit;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--coffee);
+  color: var(--harvest-gold);
+  border: 2px solid var(--dark-coffee);
+  border-radius: 10px;
+  padding: 1em;
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 .card:hover {
@@ -521,33 +529,33 @@ dialog::backdrop {
 }
 
 .movie-showing-dialog div p{
-    background-color: var(--stone-brown);
-    padding: 1em;
-    width: 100%;
-    text-align: center;
-    border-radius: 10px;
-    color: var(--tan);
+  background-color: var(--stone-brown);
+  padding: 1em;
+  width: 100%;
+  text-align: center;
+  border-radius: 10px;
+  color: var(--tan);
 }
 
 .movie-showing-dialog div a{
-    color: var(--tan);
-    background-color: var(--stone-brown);
-    padding: 1em;
-    width: 100%;
-    border-radius: 10px;
-    margin-top: 1em;
-    text-align: center;
+  color: var(--tan);
+  background-color: var(--stone-brown);
+  padding: 1em;
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 1em;
+  text-align: center;
 }
 
 .movie-showing-dialog div .movie-showing-info{
-    width: 300px;
-    display: flex;
-    flex-wrap: wrap;
-    background-color: var(--stone-brown);
-    color: var(--tan);
-    border-radius: 10px;
-    padding: 1em;
-    margin-bottom: 0;
+  width: 300px;
+  display: flex;
+  flex-wrap: wrap;
+  background-color: var(--stone-brown);
+  color: var(--tan);
+  border-radius: 10px;
+  padding: 1em;
+  margin-bottom: 0;
 }
 
 .movie-showing-dialog div .movie-showing-info {
@@ -605,19 +613,19 @@ dialog::backdrop {
 }
 
 footer {
-    width: 75%;
-    min-height: 120px;
-    height: auto;
-    background-color: var(--dusty-taupe);
-    color: var(--dark-coffee);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 1em;
-    margin-bottom: 0;
-    border-radius: 10px 10px 0 0;
+  width: 75%;
+  min-height: 120px;
+  height: auto;
+  background-color: var(--dusty-taupe);
+  color: var(--dark-coffee);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 1em;
+  margin-bottom: 0;
+  border-radius: 10px 10px 0 0;
 }
 
 .footer-title {
@@ -663,10 +671,12 @@ footer > p {
   display: none;
 }
 
+/* Making sure the site correctly reacts to click events vs. hover*/
 @media (hover: hover) and (pointer: fine) {
   .dropdown:hover .dropdown-content {display: block;}
 }
 
+/* Responsivity rules */
 @media screen and (max-width: 1100px) {
   #banner, #banner2 {
     display: none;
