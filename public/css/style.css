@@ -502,6 +502,11 @@ dialog::backdrop {
   background-color: rgba(255, 255, 255, 0.4);
 }
 
+.movie-showing-dialog {
+  background-color: var(--dusty-taupe);
+  border-color: var(--stone-brown);
+}
+
 .movie-showing-dialog div {
   display: flex;
   flex-direction: column;
@@ -514,10 +519,11 @@ dialog::backdrop {
     width: 100%;
     text-align: center;
     border-radius: 10px;
+    color: var(--tan);
 }
 
 .movie-showing-dialog div a{
-    color: var(--dark-coffee);
+    color: var(--tan);
     background-color: var(--stone-brown);
     padding: 1em;
     width: 100%;
@@ -531,6 +537,7 @@ dialog::backdrop {
     display: flex;
     flex-wrap: wrap;
     background-color: var(--stone-brown);
+    color: var(--tan);
     border-radius: 10px;
     padding: 1em;
     margin-bottom: 0;
