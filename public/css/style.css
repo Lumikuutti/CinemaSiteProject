@@ -292,6 +292,11 @@ th, td {
     padding: 0.5em;
 }
 
+button:hover {
+  background-color: var(--dark-coffee);
+  color: var(--orange);
+}
+
 tr:hover {
     background-color: var(--coffee);
 }
@@ -661,7 +666,7 @@ footer > p {
     display: none;
   }
 
-  .links,  #nav .login-logout > a, #nav-username, #logout-btn{
+  .links,  #nav .login-logout > a, #nav-username{
     display: none;
   }
   
@@ -834,5 +839,26 @@ footer > p {
 
   .main {
     border: none;
+  }
+
+  .login-logout button {
+    padding: 0.5em;
+  }
+
+  .dropbtn{
+    padding: 0.5em;
+    min-width: 30px;
+    height: 65%;
+  }
+
+  #nav h1 {
+    margin: 0.6em 0 0.6em 0.6em;
+    align-self: auto;
+  }
+
+  #nav a {
+    align-self: auto;
+    margin-right: 0;
+    padding-right: 0;
   }
 }
