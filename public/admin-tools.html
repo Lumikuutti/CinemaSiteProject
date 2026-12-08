@@ -8,15 +8,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- data-i18n attributes allow i18n.js to translate text dynamically -->
     <title data-i18n="admin.toolsTitle">Admin Tools</title>
   </head>
   <body>
+    <!-- Decorative side borders -->
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky navigation bar and site banner -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
         <h1>Admin Tools</h1>
+        <!-- Auth controls toggled dynamically by auth.js -->
         <div class="login-logout">
           <span id="nav-username" hidden></span>
           <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
@@ -45,11 +50,14 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Shown by auth.js if the user is not logged in as an admin -->
     <div id="admin-guard" hidden>
       <p data-i18n="admin.guardText">Admin access required. Please log in with an administrator account to view and manage this page.</p>
       <a href="index.html" data-i18n="admin.backHome">Back to Home</a>
     </div>
     
+    <!-- Protected admin dashboard (hidden until auth.js verifies admin role) -->
     <div class="main" hidden>
       <h1 data-i18n="admin.toolsTitle">Admin Tools</h1>
 
@@ -58,7 +66,6 @@
         <li><a href="showings-admin.html" data-i18n="admin.manageShowings">Manage Showings</a></li>
         <li><a href="orders-admin.html" data-i18n="admin.manageOrders">Manage Orders</a></li>
         <li><a href="users-admin.html" data-i18n="admin.manageUsers">Manage Users</a></li>
-
       </ul>
 
       <p>
@@ -68,6 +75,7 @@
       </p>
     </div>
 
+    <!-- Modal dialog for administrator login -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -93,6 +101,8 @@
     <footer>
       <p class="footer-title"><strong>Cinema Vault</strong></p>
     </footer>
+
+    <!-- Load i18n first so auth.js can translate dynamic UI strings -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
   </body>

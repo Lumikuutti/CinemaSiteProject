@@ -1,6 +1,8 @@
+// Read selected showing ID from URL query parameters (?showing_id= or ?showing=)
 const params = new URLSearchParams(location.search);
 const showingId = params.get('showing_id') || params.get('showing');
 
+// Showing details and ticket booking elements
 const info = document.getElementById('showing-info');
 const movieName = document.getElementById('movie-name');
 const moviePoster = document.getElementById('movie-poster');
@@ -11,17 +13,21 @@ const seatsLeft = document.getElementById('seats-left');
 const orderBtn = document.getElementById('order-btn');
 const message = document.getElementById('message');
 
+// User's existing orders section
 const ordersMessage = document.getElementById('orders-message');
 const ordersList = document.getElementById('orders-list');
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Display booking status or error feedback
 function show(text) {
   message.textContent = text;
 }
 
+// Fetch remaining seat count for the selected showing and toggle the order button
 async function loadAvailability() {
   if (!showingId) return;
   const res = await fetch(`/api/orders/availability/${showingId}`);
@@ -37,6 +43,7 @@ async function loadAvailability() {
   }
 }
 
+// Fetch and render details for the selected showing, including fallback poster lookup
 async function loadShowing() {
   if (!showingId) {
     show(tr('orders.noneSelected', 'No showing selected. Pick one from the showings page.'));
@@ -53,6 +60,7 @@ async function loadShowing() {
 
     movieName.textContent = s.movie_name;
 
+    // Fall back to /api/movies/:id if the showing payload omits movie_poster
     let posterUrl = s.movie_poster;
     if (!posterUrl && s.movie_id) {
       try {
@@ -83,6 +91,7 @@ async function loadShowing() {
   }
 }
 
+// Cancel one of the logged-in user's orders and refresh availability if viewing the same showing
 async function cancelOrder(o) {
   const user = getLoggedInUser();
   if (!user || !user.token) {
@@ -103,6 +112,7 @@ async function cancelOrder(o) {
     if (res.ok) {
       show(tr('orders.cancelled', 'Order cancelled. The ticket is now available again.'));
       await loadMyOrders();
+      // Update seat count on screen if the cancelled order matches the selected showing
       if (showingId && Number(showingId) === Number(o.showings_id)) {
         await loadAvailability();
       }
@@ -117,6 +127,7 @@ async function cancelOrder(o) {
   }
 }
 
+// Fetch and render the logged-in user's order history as a table
 async function loadMyOrders() {
   const user = getLoggedInUser();
   if (!user) {
@@ -196,6 +207,7 @@ async function loadMyOrders() {
   }
 }
 
+// Book a ticket for the selected showing and refresh orders and seat availability
 orderBtn.addEventListener('click', async () => {
   const user = getLoggedInUser();
   if (!user || !user.token) {
@@ -203,6 +215,7 @@ orderBtn.addEventListener('click', async () => {
     return;
   }
 
+  // Disable button during request to prevent duplicate bookings
   orderBtn.disabled = true;
   show(tr('orders.placing', 'Placing order...'));
 
@@ -226,16 +239,19 @@ orderBtn.addEventListener('click', async () => {
     show(tr('auth.networkError', 'Network error. Please try again.'));
   }
 
+  // Re-sync seat availability and button disabled state
   try {
     await loadAvailability();
   } catch {}
 });
 
+// Sync order list on login/logout and re-render localized text on language switch
 window.addEventListener('auth-changed', loadMyOrders);
 window.addEventListener('language-changed', () => {
   loadShowing();
   loadMyOrders();
 });
 
+// Initial load
 loadShowing();
 loadMyOrders();

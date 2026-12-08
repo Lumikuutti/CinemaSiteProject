@@ -8,16 +8,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- data-i18n attributes enable runtime translation via i18n.js -->
     <title data-i18n="home.title">Home</title>
   </head>
   <body>
+    <!-- Decorative side borders -->
     <div class="side1"></div>
     <div class="side2"></div>
 
+    <!-- Sticky navigation bar and site banner -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
         
+        <!-- Mobile dropdown menu -->
         <div class="dropdown" hidden>
           <button class="dropbtn" data-i18n="nav.menu">Menu</button>
           <div class="dropdown-content">
@@ -28,18 +32,21 @@
           </div>
         </div>
 
+        <!-- Desktop navigation links -->
         <div class="links">
           <a href="index.html" class="active-page" data-i18n="nav.home">Home</a>
-            <a href="showings.html" data-i18n="nav.showings">Showings</a>
-            <a href="orders.html" data-i18n="nav.orders">Orders</a>
-            <a href="users.html" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
+          <a href="showings.html" data-i18n="nav.showings">Showings</a>
+          <a href="orders.html" data-i18n="nav.orders">Orders</a>
+          <a href="users.html" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
         </div>
+
+        <!-- Auth buttons, username/avatar badge, and language toggle target -->
         <div class="login-logout">
-            <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
-            <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
-            <span id="nav-username" hidden></span>
-            <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
-          </div>
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+        </div>
       </div>
       
       <div class="banner-space">
@@ -63,6 +70,8 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Main catalog: title search, age-rating radio filters, and dynamic movie grid -->
     <div class="main">
       <div id="search">
         <label for="movie-search" data-i18n="home.searchLabel">Search movies</label>
@@ -90,10 +99,12 @@
           <span data-i18n="home.age18">18+ (Adults)</span>
         </label>
       </div>
+      <!-- Populated dynamically by index.js -->
       <div id="movie-list"></div>
       <p id="message" role="status"></p>
     </div>
 
+    <!-- Movie details modal populated when a movie card is clicked -->
     <dialog class="movie-showing-dialog" id="movie-dialog">
       <h2 id="dialog-title"></h2>
       <div>
@@ -105,6 +116,7 @@
       <button class="close-btn" type="button" id="dialog-close" data-i18n="common.close">Close</button>
     </dialog>
 
+    <!-- User login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -143,6 +155,7 @@
       </form>
     </dialog>
 
+    <!-- New user registration modal with HTML5 validation constraints -->
     <dialog id="register">
       <div>
         <h2 data-i18n="auth.registerTitle">Register</h2>
@@ -224,6 +237,8 @@
         <p><span data-i18n="footer.emailLabel">Customer Service:</span> asiakaspalvelu@cinemavault.fi</p>
       </div>
     </footer>
+
+    <!-- Load i18n first, then auth helpers, then page-specific movie catalog logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/index.js"></script>

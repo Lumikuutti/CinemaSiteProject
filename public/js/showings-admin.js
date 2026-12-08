@@ -1,3 +1,4 @@
+// API endpoints and DOM references for showings management
 const API = '/api/showings';
 const MOVIES_API = '/api/movies';
 const SCREENS_API = '/api/showings/screens';
@@ -13,24 +14,29 @@ const formTitle = document.getElementById('form-title');
 const submitBtn = document.getElementById('submit-btn');
 const cancelBtn = document.getElementById('cancel-btn');
 
+// Active edit state and cached datasets for cascading dropdowns and time filtering
 let editingId = null;
 let allScreens = [];
 let allShowings = [];
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Display status or error feedback to the admin
 function show(text) {
   message.textContent = text;
 }
 
+// Create a table cell with safe text content
 function cell(text) {
   const td = document.createElement('td');
   td.textContent = text ?? '';
   return td;
 }
 
+// Convert ISO date string into local datetime-local input format
 function formatDateForInput(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
@@ -38,6 +44,7 @@ function formatDateForInput(dateStr) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// Format ISO timestamp into short Finnish date and time for table display
 function formatDateForDisplay(dateStr) {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleString('fi-FI', {
@@ -46,6 +53,7 @@ function formatDateForDisplay(dateStr) {
   });
 }
 
+// Build a table row for a showing; omit Edit/Delete actions for past showings
 function renderRow(s, isPast) {
   const trEl = document.createElement('tr');
   const actionTd = document.createElement('td');
@@ -79,6 +87,7 @@ function renderRow(s, isPast) {
   return trEl;
 }
 
+// Filter cached showings into upcoming or past and render the table rows
 function renderShowings() {
   const now = new Date();
   const mode = timeFilter ? timeFilter.value : 'upcoming';
@@ -102,6 +111,7 @@ function renderShowings() {
   }
 }
 
+// Reset active edit state when switching to past showings (which are read-only)
 if (timeFilter) {
   timeFilter.addEventListener('change', () => {
     if (timeFilter.value === 'past' && editingId !== null) {
@@ -111,6 +121,7 @@ if (timeFilter) {
   });
 }
 
+// Populate screen options matching the chosen venue and optionally restore selection
 function updateScreenOptions(venueId, selectedScreenId = null) {
   const matching = allScreens.filter((sc) => String(sc.venue_id) === String(venueId));
   screenSelect.replaceChildren(
@@ -130,6 +141,7 @@ venueSelect.addEventListener('change', () => {
   updateScreenOptions(venueSelect.value);
 });
 
+// Fetch movies to populate the movie dropdown in the form
 async function loadMovies() {
   try {
     const res = await fetch(MOVIES_API);
@@ -148,6 +160,7 @@ async function loadMovies() {
   }
 }
 
+// Fetch screens, deduplicate venues for the venue dropdown, and initialize screen options
 async function loadScreens() {
   try {
     const res = await fetch(SCREENS_API);
@@ -178,6 +191,7 @@ async function loadScreens() {
   }
 }
 
+// Fetch all showings from the API and render based on the active time filter
 async function loadShowings() {
   try {
     const res = await fetch(API);
@@ -189,6 +203,7 @@ async function loadShowings() {
   }
 }
 
+// Delete a showing after confirmation; prevents deletion if orders exist for it
 async function deleteShowing(s) {
   if (!confirm(`${tr('adminShowings.confirmDelete', 'Delete showing for')} "${s.movie_name}"?`)) return;
   const res = await fetch(`${API}/${s.showings_id}`, {
@@ -201,6 +216,7 @@ async function deleteShowing(s) {
     loadShowings();
   } else {
     const err = await res.json().catch(() => ({}));
+    // Handle conflict when existing ticket orders reference this showing
     if (
       res.status === 409 ||
       err.code === 'SHOWING_HAS_ORDERS' ||
@@ -218,6 +234,7 @@ async function deleteShowing(s) {
   }
 }
 
+// Switch form to edit mode and pre-fill movie, venue, screen, date, and ticket price
 function startEdit(s) {
   editingId = s.showings_id;
   form.elements.movie_id.value = s.movie_id ?? '';
@@ -233,6 +250,7 @@ function startEdit(s) {
   form.scrollIntoView({ behavior: 'smooth' });
 }
 
+// Restore form to add-new-showing mode and reset cascading venue/screen dropdowns
 function resetForm() {
   editingId = null;
   form.reset();
@@ -250,11 +268,13 @@ cancelBtn.addEventListener('click', () => {
   show('');
 });
 
+// Submit new or updated showing payload as JSON with MySQL-compatible datetime format
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   const editing = editingId !== null;
 
+  // Convert HTML datetime-local value (YYYY-MM-DDTHH:mm) to SQL format (YYYY-MM-DD HH:mm:00)
   if (data.showing_date) {
     data.showing_date = data.showing_date.replace('T', ' ') + ':00';
   }
@@ -280,11 +300,13 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+// Update localized seat labels and table rows on language change
 window.addEventListener('language-changed', () => {
   if (venueSelect.value) updateScreenOptions(venueSelect.value, screenSelect.value);
   renderShowings();
 });
 
+// Initial data load
 loadMovies();
 loadScreens();
 loadShowings();

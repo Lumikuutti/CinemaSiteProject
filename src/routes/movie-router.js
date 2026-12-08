@@ -9,7 +9,7 @@ const router = Router();
  * @api {get} /movies List movies
  * @apiName GetMovies
  * @apiGroup Movies
- * @apiDescription Returns all movies sorted by name.
+ * @apiDescription Returns all movies sorted alphabetically by name.
  *
  * @apiSuccess {Object[]} movies Array of movies.
  * @apiSuccess {Number} movies.movie_id Movie id.
@@ -55,7 +55,7 @@ router.get('/:id', getMovie);
  * @apiPermission AdminOnly
  * @apiUse AuthHeader
  * @apiDescription Send <code>multipart/form-data</code> (or JSON). The poster is uploaded in the
- * file field <code>movie_poster</code> (JPEG, PNG or WebP, max 5 MB); alternatively
+ * file field <code>movie_poster</code> (JPEG, PNG or WebP, max 10 MB); alternatively
  * <code>movie_poster</code> can be a text path. Empty <code>movie_desc</code> and
  * <code>movie_age_rating</code> are stored as null.
  *

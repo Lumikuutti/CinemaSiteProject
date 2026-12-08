@@ -1,5 +1,6 @@
 import pool from '../utils/database.js';
 
+// Fetch all screens joined with their venue metadata, sorted by venue and screen name
 export async function getAllScreens() {
   const [rows] = await pool.query(
     `SELECT
@@ -16,6 +17,7 @@ export async function getAllScreens() {
   return rows;
 }
 
+// Fetch all showings with joined movie/screen/venue details and live sold/available ticket counts
 export async function getAllShowings() {
   const [rows] = await pool.query(
     `SELECT
@@ -44,6 +46,7 @@ export async function getAllShowings() {
   return rows;
 }
 
+// Fetch a single showing by primary key with live ticket counts, returning null if not found
 export async function getShowingById(id) {
   const [rows] = await pool.query(
     `SELECT
@@ -73,6 +76,7 @@ export async function getShowingById(id) {
   return rows[0] ?? null;
 }
 
+// Create a showing capped at the target screen's physical seat capacity --> returns null if screen does not exist
 export async function createShowing(s) {
   const [screens] = await pool.query(
     'SELECT seats_max FROM Showing_Screens WHERE showing_screen_id = ?',
@@ -93,6 +97,7 @@ export async function createShowing(s) {
   return result.insertId;
 }
 
+// Update a showing and recalculate remaining seats --> throws CAPACITY_TOO_SMALL if new screen cannot hold sold tickets
 export async function updateShowing(id, s) {
   const [screens] = await pool.query(
     'SELECT seats_max FROM Showing_Screens WHERE showing_screen_id = ?',
@@ -132,6 +137,7 @@ export async function updateShowing(id, s) {
   return result.affectedRows > 0;
 }
 
+// Delete a showing by ID and return true if a row was removed
 export async function deleteShowing(id) {
   const [result] = await pool.query('DELETE FROM Showings WHERE showings_id = ?', [id]);
   return result.affectedRows > 0;

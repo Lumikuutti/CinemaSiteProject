@@ -1,14 +1,17 @@
 import * as Order from '../models/order-model.js';
 
+// Validate that a parameter or payload value is a positive integer ID
 function isId(value) {
   const n = Number(value);
   return Number.isInteger(n) && n > 0;
 }
 
+// Authorize access if the requester is an admin or the owner of the target resource
 function isSelfOrAdmin(req, userId) {
   return req.user.user_role === 'admin' || String(req.user.user_id) === String(userId);
 }
 
+// Map domain-specific OrderError instances and SQL foreign key errors to HTTP status codes
 function handleError(res, err) {
   if (err instanceof Order.OrderError) {
     return res.status(err.status).json({ error: err.message });
@@ -20,6 +23,7 @@ function handleError(res, err) {
   res.status(500).json({ error: 'Database error' });
 }
 
+// GET /api/orders - Return all orders (admin route)
 export async function getOrders(req, res) {
   try {
     res.json(await Order.getAllOrders());
@@ -28,6 +32,7 @@ export async function getOrders(req, res) {
   }
 }
 
+// GET /api/orders/user/:userId - Return orders belonging to the authenticated user or requested by an admin
 export async function getUserOrders(req, res) {
   if (!isId(req.params.userId)) return res.status(400).json({ error: 'Invalid user id' });
   if (!isSelfOrAdmin(req, req.params.userId)) return res.status(403).json({ error: 'Not allowed' });
@@ -38,6 +43,7 @@ export async function getUserOrders(req, res) {
   }
 }
 
+// GET /api/orders/:id - Return a single order if owned by the requester or requested by an admin
 export async function getOrder(req, res) {
   try {
     const order = await Order.getOrderById(req.params.id);
@@ -49,6 +55,7 @@ export async function getOrder(req, res) {
   }
 }
 
+// GET /api/orders/availability/:showingId - Return remaining and maximum ticket counts for a showing
 export async function getAvailability(req, res) {
   try {
     const availability = await Order.getAvailability(req.params.showingId);
@@ -59,6 +66,7 @@ export async function getAvailability(req, res) {
   }
 }
 
+// POST /api/orders - Create a ticket order bound to the authenticated user's JWT ID
 export async function addOrder(req, res) {
   // The buyer is always the logged-in user (from the token), never taken from the request body
   const { showings_id } = req.body;
@@ -74,6 +82,7 @@ export async function addOrder(req, res) {
   }
 }
 
+// PUT /api/orders/:id - Reassign an order's user or showing (admin route)
 export async function updateOrder(req, res) {
   try {
     const existing = await Order.getOrderById(req.params.id);
@@ -98,6 +107,7 @@ export async function updateOrder(req, res) {
   }
 }
 
+// DELETE /api/orders/:id - Cancel/delete an order if owned by the requester or requested by an admin
 export async function deleteOrder(req, res) {
   try {
     const existing = await Order.getOrderById(req.params.id);

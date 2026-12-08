@@ -1,14 +1,18 @@
+// Key used to persist the selected language in localStorage
 const LANG_KEY = 'app_lang';
 let translations = {};
 
+// Return the active language code, defaulting to English
 function getCurrentLang() {
   return localStorage.getItem(LANG_KEY) || 'en';
 }
 
+// Look up a translation key with optional fallback text
 function t(key, fallback = '') {
   return translations[key] || fallback || key;
 }
 
+// Update DOM text, placeholders, titles, and the language toggle button
 function applyTranslations() {
   document.documentElement.lang = getCurrentLang();
 
@@ -33,6 +37,7 @@ function applyTranslations() {
     }
   });
 
+  // Display the opposite language code as the switch target
   const langBtn = document.getElementById('lang-toggle-btn');
   if (langBtn) {
     langBtn.textContent = getCurrentLang() === 'en' ? 'FI' : 'EN';
@@ -40,6 +45,7 @@ function applyTranslations() {
   }
 }
 
+// Inject the FI/EN toggle button into the navbar if not already there
 function renderLangButton() {
   const nav = document.getElementById('nav');
   if (!nav || document.getElementById('lang-toggle-btn')) return;
@@ -58,6 +64,7 @@ function renderLangButton() {
   container.appendChild(btn);
 }
 
+// Load the locale JSON file, apply translations, notify dynamic scripts
 async function setLanguage(lang) {
   const targetLang = lang === 'fi' ? 'fi' : 'en';
   localStorage.setItem(LANG_KEY, targetLang);
@@ -68,14 +75,16 @@ async function setLanguage(lang) {
       translations = await res.json();
     }
   } catch {
-    // Pidetään nykyiset tekstit jos lataus epäonnistuu
+    // Keep existing text if the locale file fails to load
   }
 
   renderLangButton();
   applyTranslations();
+  // Trigger re-rendering of JS-generated UI strings (for example in auth.js)
   window.dispatchEvent(new Event('language-changed'));
 }
 
+// Expose translation helpers globally for other scripts
 window.i18n = {
   t,
   getCurrentLang,
@@ -83,4 +92,5 @@ window.i18n = {
   applyTranslations,
 };
 
+// Initialize translations on page load
 setLanguage(getCurrentLang());

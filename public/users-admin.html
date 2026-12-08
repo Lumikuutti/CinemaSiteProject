@@ -13,6 +13,8 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky admin navbar with return button to Admin Tools -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
@@ -49,13 +51,17 @@
       </div>
     </div>
 
+    <!-- Shown by auth.js if the user is not logged in as an admin -->
     <div id="admin-guard" hidden>
       <p data-i18n="admin.guardText">Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Protected user management view; hidden until admin role is verified -->
     <div class="main" hidden>
       <h1 data-i18n="adminUsers.heading">Users</h1>
 
+      <!-- Users table populated dynamically by users-admin.js -->
       <table border="1">
         <thead>
           <tr>
@@ -70,6 +76,7 @@
         <tbody id="user-rows"></tbody>
       </table>
 
+      <!-- Shared create/edit user form -->
       <h2 id="form-title" data-i18n="adminUsers.addTitle">Add a user</h2>
       <form id="add-form">
         <label>
@@ -82,6 +89,7 @@
           <input name="email" type="email" placeholder="name@example.fi / .com" data-i18n-placeholder="auth.emailPlaceholder" pattern="^[^\s@]+@[^\s@]+\.(fi|com|FI|COM)$" title="Email must contain @ and end with .fi or .com" data-i18n-title="auth.emailFormat" required />
         </label><br />
 
+        <!-- Required when creating a user; made optional during edit by users-admin.js -->
         <label>
           <span data-i18n="auth.password">Password</span>
           <input id="form-password" name="password" type="password" placeholder="Min 8 chars, number & special char" data-i18n-placeholder="adminUsers.passwordPlaceholder" minlength="8" required />
@@ -102,6 +110,7 @@
       <p id="message" role="status"></p>
     </div>
 
+    <!-- Admin login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -124,6 +133,8 @@
     <footer>
       <p class="footer-title"><strong>Cinema Vault</strong></p>
     </footer>
+
+    <!-- Load i18n and auth helpers before user management logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/users-admin.js"></script>

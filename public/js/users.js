@@ -1,3 +1,4 @@
+// Profile display, edit form, and account deletion DOM elements
 const message = document.getElementById('message');
 const profile = document.getElementById('profile');
 
@@ -19,14 +20,17 @@ const editMessage = document.getElementById('edit-message');
 const deleteAccountBtn = document.getElementById('delete-account-btn');
 const deleteMessage = document.getElementById('delete-message');
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Display top-level page status or login prompt
 function show(text) {
   message.textContent = text;
 }
 
+// Toggle between the user's avatar image and the placeholder icon
 function renderAvatar(avatarPath) {
   if (avatarPath) {
     profileAvatar.src = avatarPath;
@@ -39,6 +43,7 @@ function renderAvatar(avatarPath) {
   }
 }
 
+// Populate both the summary card and the edit form inputs with user data
 function fillProfileData(user) {
   profileUsername.textContent = user.username;
   profileEmail.textContent = user.email;
@@ -47,8 +52,10 @@ function fillProfileData(user) {
   renderAvatar(user.user_avatar);
 }
 
+// Trigger hidden file input when custom avatar button is clicked
 avatarBtn.addEventListener('click', () => avatarInput.click());
 
+// Show filename and local preview immediately when an avatar file is selected
 avatarInput.addEventListener('change', () => {
   const file = avatarInput.files[0];
   avatarName.textContent = file ? file.name : tr('common.noFileChosen', 'No file chosen');
@@ -59,6 +66,7 @@ avatarInput.addEventListener('change', () => {
   }
 });
 
+// Load cached profile immediately, then sync latest user details from the API
 async function loadProfile() {
   const user = getLoggedInUser();
   if (!user || !user.token) {
@@ -84,6 +92,7 @@ async function loadProfile() {
 
     if (!userRes.ok) throw new Error();
 
+    // Merge fresh server fields while preserving the stored JWT token
     const freshUser = await userRes.json();
     const merged = { ...user, ...freshUser };
     localStorage.setItem('user', JSON.stringify(merged));
@@ -94,6 +103,7 @@ async function loadProfile() {
   }
 }
 
+// Validate inputs and submit profile updates (including optional password/avatar) via FormData
 profileForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   editMessage.textContent = '';
@@ -125,6 +135,7 @@ profileForm.addEventListener('submit', async (event) => {
     return;
   }
 
+  // Validate new password only if the user entered one
   if (password || confirmPassword) {
     const hasNumber = /\d/.test(password);
     const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
@@ -169,6 +180,7 @@ profileForm.addEventListener('submit', async (event) => {
       return;
     }
 
+    // Persist updated user fields and refresh navbar
     const updatedLocalUser = { ...user, ...data };
     localStorage.setItem('user', JSON.stringify(updatedLocalUser));
 
@@ -185,6 +197,7 @@ profileForm.addEventListener('submit', async (event) => {
   }
 });
 
+// Permanently delete the user's account after confirmation and redirect to home
 if (deleteAccountBtn) {
   deleteAccountBtn.addEventListener('click', async () => {
     const user = getLoggedInUser();
@@ -234,7 +247,9 @@ if (deleteAccountBtn) {
   });
 }
 
+// Re-sync profile view on auth or language changes
 window.addEventListener('auth-changed', loadProfile);
 window.addEventListener('language-changed', loadProfile);
 
+// Initial load
 loadProfile();

@@ -11,6 +11,8 @@ import { requireAdmin } from '../middlewares/auth.js';
 
 const router = Router();
 
+// Named routes must be registered before the parameterized '/:id' route
+
 /**
  * @api {get} /showings/screens List screens
  * @apiName GetScreens
@@ -101,7 +103,7 @@ router.get('/:id', getShowing);
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.post('/', requireAdmin, addShowing);
+router.post('/', requireAdmin, addShowing); // Admin-only route
 
 /**
  * @api {put} /showings/:id Update a showing
@@ -125,7 +127,7 @@ router.post('/', requireAdmin, addShowing);
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.put('/:id', requireAdmin, updateShowing);
+router.put('/:id', requireAdmin, updateShowing); // Admin-only route
 
 /**
  * @api {delete} /showings/:id Delete a showing
@@ -144,6 +146,6 @@ router.put('/:id', requireAdmin, updateShowing);
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.delete('/:id', requireAdmin, deleteShowing);
+router.delete('/:id', requireAdmin, deleteShowing); // Admin-only route
 
 export default router;
