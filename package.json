@@ -10,7 +10,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "apidoc": "apidoc -i src/ -o apidoc/"
+    "apidoc": "apidoc -i src/ -o apidoc/",
+    "product": "pm2 start src/index.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
