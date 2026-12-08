@@ -22,7 +22,6 @@ const loginMessage = document.getElementById('login-message');
 const registerMessage = document.getElementById('register-message');
 
 const dropdown = document.getElementsByClassName('dropdown');
-// const dropContent = document.getElementsByClassName('dropdown-content')
 
 if(dropdown) {
   Array.from(dropdown).forEach(drop => {
