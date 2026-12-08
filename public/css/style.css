@@ -75,11 +75,13 @@ a {
 
 #logo {
   width: 80px;
+  min-height: 48px;
+  flex-shrink: 0;
   background-image: url(../images/cinema_vault_logo.png);
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
-  margin: 0.5em;
+  margin: 0.4em;
   padding-left: 1em;
 }
 
@@ -102,7 +104,7 @@ a {
   padding: 1em;
 }
 
-.login-logout .dropbtn{
+.login-logout .dropbt {
   margin: 0;
 }
 
@@ -670,7 +672,7 @@ footer > p {
     display: none;
   }
 
-  .links,  #nav .login-logout > a, #nav-username{
+  .links {
     display: none;
   }
   
@@ -781,8 +783,8 @@ footer > p {
 
 @media screen and (max-width: 650px) {
 
-  .nav-avatar {
-    display: none;
+  #nav {
+    font-size: 0.9rem;
   }
 
   #nav a {
@@ -807,8 +809,12 @@ footer > p {
   }
 }
 
-@media screen and (max-width: 460px) {
-  #logo {
+@media screen and (max-width: 480px) {
+    #nav .login-logout > a {
+      align-self: center;
+      padding-right: 0.5em;
+    }
+  #logo, .nav-avatar {
     display: none;
   }
 
@@ -860,7 +866,7 @@ footer > p {
   }
 
   #nav h1 {
-    margin: 0.6em 0 0.6em 0.6em;
+    margin: 0.6em;
     align-self: auto;
   }
 
