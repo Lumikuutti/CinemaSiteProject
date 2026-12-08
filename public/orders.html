@@ -13,10 +13,13 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky navigation bar and site banner -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
 
+        <!-- Mobile dropdown menu -->
         <div class="dropdown" hidden>
           <button class="dropbtn" data-i18n="nav.menu">Menu</button>
           <div class="dropdown-content">
@@ -27,17 +30,20 @@
           </div>
         </div>
 
+        <!-- Desktop navigation links -->
         <div class="links">
-        <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="index.html" data-i18n="nav.home">Home</a>
           <a href="showings.html" data-i18n="nav.showings">Showings</a>
-          <a href="orders.html" class="active-page" data-i18n="nav.orders" class="active-page">Orders</a>
+          <a href="orders.html" class="active-page" data-i18n="nav.orders">Orders</a>
           <a href="users.html" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
         </div>
+
+        <!-- Auth controls toggled by auth.js -->
         <div class="login-logout">
-            <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
-            <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
-            <span id="nav-username" hidden></span>
-            <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
         </div>
       </div>
       <div class="banner-space">
@@ -61,9 +67,12 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Main booking view: selected showing summary and user's order history -->
     <div class="main">
       <h1 data-i18n="orders.title">Order a showing</h1>
 
+      <!-- Revealed when a valid ?showing_id= query parameter is loaded -->
       <div id="showing-info" hidden>
         <h2 id="movie-name"></h2>
         <img id="movie-poster" alt="" width="200" hidden />
@@ -80,11 +89,13 @@
         <a href="showings.html" data-i18n="orders.backToShowings">Back to showings</a>
       </p>
 
+      <!-- Logged-in user's active orders table populated by orders.js -->
       <h2 data-i18n="orders.myOrders">My orders</h2>
       <p id="orders-message" role="status"></p>
       <div id="orders-list"></div>
     </div>
 
+    <!-- User login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -107,6 +118,7 @@
       </form>
     </dialog>
 
+    <!-- User registration modal -->
     <dialog id="register">
       <div>
         <h2 data-i18n="auth.registerTitle">Register</h2>
@@ -151,6 +163,8 @@
         <p><span data-i18n="footer.emailLabel">Customer Service:</span> asiakaspalvelu@cinemavault.fi</p>
       </div>
     </footer>
+
+    <!-- Load i18n and auth helpers before ticket booking logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/orders.js"></script>

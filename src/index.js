@@ -8,15 +8,18 @@ import orderRouter from './routes/order-router.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Parse incoming JSON payloads and serve static frontend and uploaded media files
 app.use(express.json());
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 
+// Mount REST API feature routers
 app.use('/api/movies', movieRouter);
 app.use('/api/users', userRouter);
 app.use('/api/showings', showingRouter);
 app.use('/api/orders', orderRouter);
 
+// Global fallback error handler for unhandled middleware/route exceptions
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Internal server error' });

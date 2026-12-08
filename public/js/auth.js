@@ -1,77 +1,92 @@
+// Base endpoint for user authentication and registration
 const AUTH_API = '/api/users';
 
+// Auth modal dialogs
 const loginDialog = document.getElementById('login');
 const registerDialog = document.getElementById('register');
 
+// Navigation and modal trigger buttons
 const loginOpenBtn = document.getElementById('login-open-btn');
 const registerOpenBtn = document.getElementById('register-open-btn');
 const closeLoginBtn = document.getElementById('close-login');
 const closeRegisterBtn = document.getElementById('close-register');
 const logoutBtn = document.getElementById('logout-btn');
 
+// Navigation elements and profile links (desktop + mobile dropdown)
 const nav = document.getElementById('nav');
 const navUsername = document.getElementById('nav-username');
 const profileLinks = document.querySelectorAll('#profile-link, .profile-link');
 
+// Admin access guard and protected main container
 const adminGuard = document.getElementById('admin-guard');
 const mainContent = document.querySelector('.main');
 
+// Auth forms and status message elements
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
 const loginMessage = document.getElementById('login-message');
 const registerMessage = document.getElementById('register-message');
 
+// Mobile dropdown menu toggle and outside-click close handler
 const dropdown = document.getElementsByClassName('dropdown');
 
-if(dropdown) {
-  Array.from(dropdown).forEach(drop => {
+if (dropdown) {
+  Array.from(dropdown).forEach((drop) => {
     const dropBtn = drop.querySelector('.dropbtn');
-    const dropContent = drop.querySelector('.dropdown-content')
+    const dropContent = drop.querySelector('.dropdown-content');
 
     if (dropBtn && dropContent) {
       dropBtn.addEventListener('click', (evt) => {
-      evt.preventDefault();
-      evt.stopPropagation();
-      dropContent.classList.toggle('open');
-      })
+        evt.preventDefault();
+        evt.stopPropagation();
+        dropContent.classList.toggle('open');
+      });
 
+      // Close dropdown when clicking anywhere outside
       document.addEventListener('click', () => {
-      dropContent.classList.remove('open');
-      })
-    } 
+        dropContent.classList.remove('open');
+      });
+    }
   });
 }
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Retrieve and parse the logged-in user object from localStorage
 function getLoggedInUser() {
   const saved = localStorage.getItem('user');
   if (!saved) return null;
   try {
     return JSON.parse(saved);
   } catch {
+    // Clear corrupted storage data
     localStorage.removeItem('user');
     return null;
   }
 }
 
+// Extract JWT token from the stored user session
 function getAuthToken() {
   const user = getLoggedInUser();
   return user?.token || null;
 }
 
+// Build request headers including the Bearer token when authenticated
 function authHeaders(extra = {}) {
   const token = getAuthToken();
   return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
 }
 
+// Verify that the current user has an active admin session
 function isAdmin() {
   const user = getLoggedInUser();
   return Boolean(user && user.user_role === 'admin' && user.token);
 }
 
+// Check if the current URL belongs to an admin-only page
 function isAdminPageCheck() {
   return (
     window.location.pathname.includes('-admin') ||
@@ -79,16 +94,19 @@ function isAdminPageCheck() {
   );
 }
 
+// Inject or remove the Admin Tools link in the navbar based on user role
 function renderAdminMenu() {
   if (!nav) return;
 
   const existing = document.getElementById('admin-tools-btn');
 
+  // Hide link for non-admins or when already on an admin page
   if (!isAdmin() || isAdminPageCheck()) {
     if (existing) existing.remove();
     return;
   }
 
+  // Update label only if the link already exists (for example on language change)
   if (existing) {
     existing.textContent = tr('nav.adminTools', 'Admin Tools');
     return;
@@ -99,6 +117,7 @@ function renderAdminMenu() {
   link.href = 'admin-tools.html';
   link.textContent = tr('nav.adminTools', 'Admin Tools');
 
+  // Insert link before username or login button to preserve navbar order
   if (navUsername && navUsername.parentNode) {
     navUsername.parentNode.insertBefore(link, navUsername);
   } else if (loginOpenBtn && loginOpenBtn.parentNode) {
@@ -109,6 +128,7 @@ function renderAdminMenu() {
   }
 }
 
+// Render the logged-in user's avatar and username in the navbar
 function renderNavUser(user, isAdminPage) {
   if (!navUsername) return;
 
@@ -124,12 +144,14 @@ function renderNavUser(user, isAdminPage) {
   }
 
   const nameSpan = document.createElement('span');
+  // Show user role explicitly when viewing admin pages
   nameSpan.textContent = isAdminPage
     ? `${user.username} (${user.user_role})`
     : user.username;
   navUsername.appendChild(nameSpan);
 }
 
+// Sync navbar visibility, admin menu, and page access guard with current auth state
 function updateAuthUI() {
   const user = getLoggedInUser();
   const isAdminPage = isAdminPageCheck();
@@ -157,6 +179,7 @@ function updateAuthUI() {
 
   renderAdminMenu();
 
+  // Toggle between protected content and access-denied notice on admin pages
   if (isAdminPage) {
     const allowed = isAdmin();
     if (mainContent) mainContent.hidden = !allowed;
@@ -164,6 +187,7 @@ function updateAuthUI() {
   }
 }
 
+// Open/close handlers for login and registration modals
 if (loginOpenBtn && loginDialog) {
   loginOpenBtn.addEventListener('click', () => {
     if (loginMessage) loginMessage.textContent = '';
@@ -186,6 +210,7 @@ if (closeRegisterBtn && registerDialog) {
   closeRegisterBtn.addEventListener('click', () => registerDialog.close());
 }
 
+// Close modal when clicking on the backdrop outside the dialog box
 [loginDialog, registerDialog].forEach((dialog) => {
   if (!dialog) return;
   dialog.addEventListener('click', (event) => {
@@ -195,6 +220,7 @@ if (closeRegisterBtn && registerDialog) {
   });
 });
 
+// Handle user login submission
 if (loginForm) {
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -217,11 +243,13 @@ if (loginForm) {
         return;
       }
 
+      // Block non-admin logins directly on admin pages
       if (isAdminPageCheck() && data.user_role !== 'admin') {
         loginMessage.textContent = tr('auth.adminRequired', 'Admin privileges required.');
         return;
       }
 
+      // Persist session and notify other scripts of auth state change
       localStorage.setItem('user', JSON.stringify(data));
       loginForm.reset();
       loginMessage.textContent = '';
@@ -234,6 +262,7 @@ if (loginForm) {
   });
 }
 
+// Handle new user registration with client-side validation
 if (registerForm) {
   registerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -253,12 +282,14 @@ if (registerForm) {
       return;
     }
 
+    // Restrict email domain to .fi or .com
     const emailRegex = /^[^\s@]+@[^\s@]+\.(fi|com)$/i;
     if (!emailRegex.test(email)) {
       registerMessage.textContent = tr('auth.emailFormat', 'Email must contain @ and end with .fi or .com.');
       return;
     }
 
+    // Enforce password complexity: 8+ chars, at least one digit and one special character
     const hasNumber = /\d/.test(password);
     const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
 
@@ -296,6 +327,7 @@ if (registerForm) {
         return;
       }
 
+      // Automatically log in the newly registered user
       localStorage.setItem('user', JSON.stringify(data));
       registerForm.reset();
       registerMessage.textContent = '';
@@ -308,6 +340,7 @@ if (registerForm) {
   });
 }
 
+// Clear stored session on logout and notify listeners
 if (logoutBtn) {
   logoutBtn.addEventListener('click', () => {
     localStorage.removeItem('user');
@@ -316,6 +349,8 @@ if (logoutBtn) {
   });
 }
 
+// Re-render dynamic UI labels when language changes
 window.addEventListener('language-changed', updateAuthUI);
 
+// Initialize UI state on page load
 updateAuthUI();

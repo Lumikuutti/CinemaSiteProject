@@ -12,7 +12,7 @@ import { requireAuth, requireAdmin } from '../middlewares/auth.js';
 
 const router = Router();
 
-// Specific routes must come before '/:id'
+// Named routes must be registered before the parameterized '/:id' route
 
 /**
  * @api {get} /orders/user/:userId List a user's orders
@@ -42,7 +42,7 @@ const router = Router();
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.get('/user/:userId', requireAuth, getUserOrders); // own orders, or any user's for admins
+router.get('/user/:userId', requireAuth, getUserOrders); // Ownership or admin role verified in controller
 
 /**
  * @api {get} /orders/availability/:showingId Seat availability
@@ -61,7 +61,7 @@ router.get('/user/:userId', requireAuth, getUserOrders); // own orders, or any u
  *
  * @apiError (404) {String} error <code>Showing not found</code>
  */
-router.get('/availability/:showingId', getAvailability); // public: just seat counts
+router.get('/availability/:showingId', getAvailability); // Public endpoint for live seat counts
 
 /**
  * @api {get} /orders List all orders
@@ -121,7 +121,7 @@ router.get('/', requireAdmin, getOrders);
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.get('/:id', requireAuth, getOrder); // own order, or any for admins
+router.get('/:id', requireAuth, getOrder); // Ownership or admin role verified in controller
 
 /**
  * @api {post} /orders Create an order
@@ -182,6 +182,6 @@ router.put('/:id', requireAdmin, updateOrder);
  * @apiUse UnauthorizedError
  * @apiUse ForbiddenError
  */
-router.delete('/:id', requireAuth, deleteOrder); // own order, or any for admins
+router.delete('/:id', requireAuth, deleteOrder); // Ownership or admin role verified in controller
 
 export default router;

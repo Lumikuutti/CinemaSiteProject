@@ -1,3 +1,4 @@
+// Endpoint and DOM references for showing filters, grid, and details modal
 const API = '/api/showings';
 
 const movieFilter = document.getElementById('movie-filter');
@@ -15,14 +16,17 @@ const showingDialogInfo = document.getElementById('showing-dialog-info');
 const showingBuyLink = document.getElementById('showing-buy-link');
 const showingDialogClose = document.getElementById('showing-dialog-close');
 
+// Cached showings, active date filter mode and poster lookup map
 let allShowings = [];
 let dateMode = 'all';
 let posterByMovieId = new Map();
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Format ISO timestamp according to the active UI language
 function formatTime(dateStr) {
   const d = new Date(dateStr);
   const locale = window.i18n?.getCurrentLang() === 'fi' ? 'fi-FI' : 'en-GB';
@@ -36,18 +40,21 @@ function formatTime(dateStr) {
   });
 }
 
+// Format a Date into local YYYY-MM-DD for calendar day comparisons
 function toLocalDateString(dateObj) {
   const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Sync aria-pressed state across quick date filter buttons
 function updateQuickButtons() {
   allDatesBtn.setAttribute('aria-pressed', String(dateMode === 'all'));
   todayBtn.setAttribute('aria-pressed', String(dateMode === 'today'));
   weekBtn.setAttribute('aria-pressed', String(dateMode === 'week'));
 }
 
+// Append a label-value pair to the modal's definition list (<dl>)
 function addInfo(label, value) {
   const dt = document.createElement('dt');
   dt.textContent = label;
@@ -56,6 +63,7 @@ function addInfo(label, value) {
   showingDialogInfo.append(dt, dd);
 }
 
+// Open showing details modal and fetch real-time seat availability before showing the booking link
 async function openShowingDialog(s) {
   showingDialogTitle.textContent = s.movie_name;
   showingDialogInfo.replaceChildren();
@@ -68,6 +76,7 @@ async function openShowingDialog(s) {
   let remaining = Number(s.showing_available_tickets ?? s.showing_max_tickets);
   let maxTickets = Number(s.showing_max_tickets);
 
+  // Refresh live ticket availability so sold-out status is accurate
   try {
     const res = await fetch(`/api/orders/availability/${s.showings_id}`);
     if (res.ok) {
@@ -91,6 +100,7 @@ async function openShowingDialog(s) {
 
 showingDialogClose.addEventListener('click', () => showingDialog.close());
 
+// Populate movie dropdown (pre-selecting ?movie_id= if there) and venue checkboxes from loaded showings
 function buildFilters(showings) {
   const movies = new Map();
   const venues = new Map();
@@ -141,11 +151,13 @@ function buildFilters(showings) {
   }
 }
 
+// Collect IDs of all currently checked venue filters
 function getSelectedVenues() {
   const checked = venueFilters.querySelectorAll('input[type="checkbox"]:checked');
   return new Set([...checked].map((cb) => String(cb.value)));
 }
 
+// Exclude past showings and match against the active date, week, or month filter
 function matchesDateFilter(dateStr) {
   const now = new Date();
   const showingDate = new Date(dateStr);
@@ -156,6 +168,7 @@ function matchesDateFilter(dateStr) {
     return toLocalDateString(showingDate) === toLocalDateString(now);
   }
 
+  // Calculate remaining days through Sunday of the current Monday-based week
   if (dateMode === 'week') {
     const dayOfWeek = (now.getDay() + 6) % 7;
     const endOfWeek = new Date(now);
@@ -175,6 +188,7 @@ function matchesDateFilter(dateStr) {
   return true;
 }
 
+// Build a clickable showing card with poster, schedule, venue, and ticket summary
 function renderShowingCard(s) {
   const card = document.createElement('button');
   card.type = 'button';
@@ -212,6 +226,7 @@ function renderShowingCard(s) {
   return card;
 }
 
+// Filter cached showings by movie, venue, and date, then render matching cards
 function renderShowings() {
   const selectedMovie = movieFilter.value;
   const selectedVenues = getSelectedVenues();
@@ -233,6 +248,7 @@ function renderShowings() {
   showingsContainer.replaceChildren(...filtered.map(renderShowingCard));
 }
 
+// Filter change and quick date preset handlers
 movieFilter.addEventListener('change', renderShowings);
 
 dateFilter.addEventListener('change', () => {
@@ -273,6 +289,7 @@ weekBtn.addEventListener('click', () => {
   renderShowings();
 });
 
+// Fetch showings and movie posters in parallel on page load
 async function init() {
   try {
     const [showingsRes, moviesRes] = await Promise.all([
@@ -294,6 +311,7 @@ async function init() {
   }
 }
 
+// Re-translate filter option and re-render localized dates when language changes
 window.addEventListener('language-changed', () => {
   if (movieFilter.options.length > 0) {
     movieFilter.options[0].textContent = tr('showings.allMovies', 'All Movies');
@@ -301,4 +319,5 @@ window.addEventListener('language-changed', () => {
   renderShowings();
 });
 
+// Initial load
 init();

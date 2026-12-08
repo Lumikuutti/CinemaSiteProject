@@ -1,5 +1,6 @@
 import pool from '../utils/database.js';
 
+// Custom domain error carrying an HTTP status code for controller mapping
 export class OrderError extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -7,6 +8,7 @@ export class OrderError extends Error {
   }
 }
 
+// Shared multi-table JOIN returning full order, user, movie, showing, screen, and venue details
 const ORDER_SELECT = `
   SELECT o.order_id, o.user_id, u.username, o.showings_id, o.movie_id,
          o.order_date AS created_at,
@@ -19,11 +21,13 @@ const ORDER_SELECT = `
   JOIN Showing_Screens sc ON s.showing_screen_id = sc.showing_screen_id
   JOIN Venues v ON sc.venue_id = v.venue_id`;
 
+// Fetch all orders ordered newest-first for the admin dashboard
 export async function getAllOrders() {
   const [rows] = await pool.query(`${ORDER_SELECT} ORDER BY o.order_date DESC, o.order_id DESC`);
   return rows;
 }
 
+// Fetch all orders belonging to a specific user, ordered chronologically by showing time
 export async function getOrdersByUser(userId) {
   const [rows] = await pool.query(
     `${ORDER_SELECT} WHERE o.user_id = ? ORDER BY s.showing_date ASC`,
@@ -32,11 +36,13 @@ export async function getOrdersByUser(userId) {
   return rows;
 }
 
+// Fetch a single order by primary key, returning null if not found
 export async function getOrderById(id) {
   const [rows] = await pool.query(`${ORDER_SELECT} WHERE o.order_id = ?`, [id]);
   return rows[0] ?? null;
 }
 
+// Calculate live ticket availability for a showing from max capacity and existing order count
 export async function getAvailability(showingId) {
   const [rows] = await pool.query(
     `SELECT s.showing_max_tickets AS max_tickets, COUNT(o.order_id) AS taken
@@ -53,6 +59,7 @@ export async function getAvailability(showingId) {
   return { max_tickets: max, taken, remaining: Math.max(0, max - taken) };
 }
 
+// Recalculate and persist the denormalized showing_available_tickets column on Showings
 async function syncAvailableTickets(conn, showingId) {
   await conn.query(
     `UPDATE Showings sh
@@ -66,8 +73,8 @@ async function syncAvailableTickets(conn, showingId) {
 }
 
 // Locks the showing row, then checks that there is still room. Returns the showing row
-// (including movie_id, which Orders stores too).
-// Must be called inside a transaction so two simultaneous orders can't both grab the last seat.
+// (including movie_id, which Orders stores too)
+// Must be called inside a transaction so two simultaneous orders can't both grab the last seat
 async function assertSeatAvailable(conn, showingId) {
   const [showings] = await conn.query(
     'SELECT showing_max_tickets, movie_id FROM Showings WHERE showings_id = ? FOR UPDATE',
@@ -85,6 +92,7 @@ async function assertSeatAvailable(conn, showingId) {
   return showings[0];
 }
 
+// Execute a database callback inside an ACID transaction, rolling back on any thrown error
 async function inTransaction(work) {
   const conn = await pool.getConnection();
   try {
@@ -100,6 +108,7 @@ async function inTransaction(work) {
   }
 }
 
+// Atomically verify seat capacity, insert the order, and decrement available tickets
 export async function createOrder(userId, showingId) {
   return inTransaction(async (conn) => {
     const showing = await assertSeatAvailable(conn, showingId);
@@ -112,6 +121,7 @@ export async function createOrder(userId, showingId) {
   });
 }
 
+// Atomically reassign an order's user or showing and resync ticket counts for affected showings
 export async function updateOrder(id, { user_id, showings_id }) {
   return inTransaction(async (conn) => {
     const [orders] = await conn.query(
@@ -147,6 +157,7 @@ export async function updateOrder(id, { user_id, showings_id }) {
   });
 }
 
+// Atomically delete an order and release its ticket back to the showing's available count
 export async function deleteOrder(id) {
   return inTransaction(async (conn) => {
     const [orders] = await conn.query(

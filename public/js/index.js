@@ -1,8 +1,10 @@
+// Movie grid, status message, and filter controls
 const list = document.getElementById('movie-list');
 const message = document.getElementById('message');
 const searchInput = document.getElementById('movie-search');
 const ageRadios = document.querySelectorAll('input[name="age-filter"]');
 
+// Movie details modal elements
 const movieDialog = document.getElementById('movie-dialog');
 const dialogTitle = document.getElementById('dialog-title');
 const dialogPoster = document.getElementById('dialog-poster');
@@ -11,13 +13,16 @@ const dialogDesc = document.getElementById('dialog-desc');
 const dialogShowingsLink = document.getElementById('dialog-showings-link');
 const dialogClose = document.getElementById('dialog-close');
 
+// Cached movie list and active age filter state
 let allMovies = [];
 let selectedAge = 'all';
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Create a clickable movie card element with poster, metadata, and description
 function renderCard(m) {
   const card = document.createElement('button');
   card.type = 'button';
@@ -52,6 +57,7 @@ function renderCard(m) {
   return card;
 }
 
+// Append a label-value pair to the modal's definition list (<dl>)
 function addInfo(label, value) {
   const dt = document.createElement('dt');
   dt.textContent = label;
@@ -60,6 +66,7 @@ function addInfo(label, value) {
   dialogInfo.append(dt, dd);
 }
 
+// Populate and open the modal dialog for the selected movie
 function openDialog(m) {
   dialogTitle.textContent = m.movie_name;
   dialogPoster.src = m.movie_poster;
@@ -75,11 +82,13 @@ function openDialog(m) {
   );
 
   dialogDesc.textContent = m.movie_desc || tr('home.noDesc', 'No description available.');
+  // Link directly to showings filtered by this movie's ID
   dialogShowingsLink.href = `showings.html?movie_id=${encodeURIComponent(m.movie_id)}`;
 
   movieDialog.showModal();
 }
 
+// Check if a movie fits the selected age rating bracket
 function matchesAgeFilter(m) {
   if (selectedAge === 'all') return true;
   if (m.movie_age_rating == null) return false;
@@ -94,6 +103,7 @@ function matchesAgeFilter(m) {
   return true;
 }
 
+// Match search query against movie title, including basic Finnish word-stem matching
 function matchesTitleSearch(movieName, query) {
   if (!query) return true;
 
@@ -108,7 +118,7 @@ function matchesTitleSearch(movieName, query) {
   return queryWords.every((qWord) => {
     if (title.includes(qWord)) return true;
 
-    // Tarkistetaan yhteinen sanavartalo (väh. 4 merkkiä) suomen taivutusmuotoja varten (esim. "talvi" -> "talven")
+    // Match shared word stems (4+ chars) to handle Finnish inflections (e.g. "talvi" -> "talven")
     if (qWord.length >= 4) {
       const stem = qWord.slice(0, -1);
       return titleWords.some((tWord) => tWord.startsWith(stem));
@@ -118,6 +128,7 @@ function matchesTitleSearch(movieName, query) {
   });
 }
 
+// Update active age filter and re-render movie cards
 ageRadios.forEach((radio) => {
   radio.addEventListener('change', () => {
     selectedAge = radio.value;
@@ -125,6 +136,7 @@ ageRadios.forEach((radio) => {
   });
 });
 
+// Filter cached movies by title and age rating, then update the DOM and status message
 function renderMovies() {
   const query = searchInput.value.trim().toLowerCase();
 
@@ -148,6 +160,7 @@ function renderMovies() {
 dialogClose.addEventListener('click', () => movieDialog.close());
 searchInput.addEventListener('input', renderMovies);
 
+// Fetch all movies from the API and render the initial list
 async function loadMovies() {
   try {
     const res = await fetch('/api/movies');
@@ -159,6 +172,8 @@ async function loadMovies() {
   }
 }
 
+// Re-render cards and labels when the active language changes
 window.addEventListener('language-changed', renderMovies);
 
+// Initial load
 loadMovies();

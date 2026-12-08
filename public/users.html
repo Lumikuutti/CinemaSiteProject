@@ -13,26 +13,32 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky navigation bar and site banner -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
 
+        <!-- Mobile dropdown menu -->
         <div class="dropdown" hidden>
           <button class="dropbtn" data-i18n="nav.menu">Menu</button>
           <div class="dropdown-content">
-            <a href="index.html" class="active-page" data-i18n="nav.home">Home</a>
+            <a href="index.html" data-i18n="nav.home">Home</a>
             <a href="showings.html" data-i18n="nav.showings">Showings</a>
             <a href="orders.html" data-i18n="nav.orders">Orders</a>
-            <a href="users.html" class="profile-link" hidden data-i18n="nav.profile">Users</a>
+            <a href="users.html" class="profile-link active-page" hidden data-i18n="nav.profile">Users</a>
           </div>
         </div>
 
+        <!-- Desktop navigation links -->
         <div class="links">
           <a href="index.html" data-i18n="nav.home">Home</a>
           <a href="showings.html" data-i18n="nav.showings">Showings</a>
           <a href="orders.html" data-i18n="nav.orders">Orders</a>
           <a href="users.html" class="active-page" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
         </div>
+
+        <!-- Auth controls toggled by auth.js -->
         <div class="login-logout">
           <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
           <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
@@ -61,11 +67,15 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Main user profile view -->
     <div class="main">
       <h1 data-i18n="profile.title">Profile</h1>
       <p id="message" role="status"></p>
 
+      <!-- Profile container revealed by users.js once an active session is confirmed -->
       <div id="profile" hidden>
+        <!-- Account summary and avatar preview -->
         <div>
           <img id="profile-avatar" alt="User avatar" width="120" height="120" hidden />
           <p id="no-avatar" data-i18n="profile.noAvatar">No avatar uploaded yet.</p>
@@ -76,6 +86,7 @@
         <h2 data-i18n="profile.editTitle">Edit profile</h2>
         <p><small><span aria-hidden="true">*</span> <span data-i18n="common.requiredField">Required field</span></small></p>
 
+        <!-- Profile update form -->
         <form id="profile-form">
           <div>
             <label for="edit-username"><span data-i18n="auth.username">Username</span> <span aria-hidden="true">*</span></label>
@@ -101,6 +112,7 @@
             <input id="edit-password-confirm" name="password-confirm" type="password" autocomplete="new-password" />
           </div>
 
+          <!-- Hidden file input triggered by custom button for i18n label support -->
           <div>
             <span data-i18n="profile.avatar">Avatar</span>
             <input id="avatar-input" name="user_avatar" type="file" accept="image/png, image/jpeg, image/webp" hidden />
@@ -113,6 +125,7 @@
         </form>
 
         <hr />
+        <!-- Permanent self-service account deletion section -->
         <h2 data-i18n="profile.deleteTitle">Delete account</h2>
         <p data-i18n="profile.deleteWarning">Deleting your account is permanent and will also cancel all your existing orders.</p>
         <button type="button" id="delete-account-btn" data-i18n="profile.deleteBtn">Delete my account</button>
@@ -120,6 +133,7 @@
       </div>
     </div>
 
+    <!-- User login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -142,6 +156,7 @@
       </form>
     </dialog>
 
+    <!-- User registration modal -->
     <dialog id="register">
       <div>
         <h2 data-i18n="auth.registerTitle">Register</h2>
@@ -186,6 +201,8 @@
         <p><span data-i18n="footer.emailLabel">Customer Service:</span> asiakaspalvelu@cinemavault.fi</p>
       </div>
     </footer>
+
+    <!-- Load i18n and auth helpers before profile management logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/users.js"></script>

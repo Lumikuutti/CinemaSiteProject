@@ -1,3 +1,4 @@
+// Endpoint and DOM references for order management table and edit form
 const API = '/api/orders';
 const rows = document.getElementById('order-rows');
 const form = document.getElementById('edit-form');
@@ -7,22 +8,27 @@ const userSelect = document.getElementById('user-select');
 const showingSelect = document.getElementById('showing-select');
 const message = document.getElementById('message');
 
+// Tracks the ID of the order currently being edited
 let editingId = null;
 
+// Helper for i18n translations with a fallback string
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }
 
+// Display status or error feedback to the admin
 function show(text) {
   message.textContent = text;
 }
 
+// Create a table cell with safe text content
 function cell(text) {
   const td = document.createElement('td');
   td.textContent = text ?? '';
   return td;
 }
 
+// Format ISO timestamp into short Finnish date and time
 function formatDate(value) {
   if (!value) return '';
   return new Date(value).toLocaleString('fi-FI', {
@@ -31,6 +37,7 @@ function formatDate(value) {
   });
 }
 
+// Build a table row for an order with Edit and Delete action buttons
 function renderRow(o) {
   const trEl = document.createElement('tr');
   const actionTd = document.createElement('td');
@@ -59,6 +66,7 @@ function renderRow(o) {
   return trEl;
 }
 
+// Fetch all orders from the protected endpoint and render them in the table
 async function loadOrders() {
   if (!isAdmin()) {
     rows.replaceChildren();
@@ -67,6 +75,7 @@ async function loadOrders() {
 
   try {
     const res = await fetch(API, { headers: authHeaders() });
+    // Handle expired or unauthorized admin session
     if (res.status === 401 || res.status === 403) {
       show(tr('adminOrders.adminExpired', 'Admin login required, or your login has expired. Please log in again.'));
       return;
@@ -80,6 +89,7 @@ async function loadOrders() {
   }
 }
 
+// Fetch users and showings in parallel to populate the edit form dropdowns
 async function loadChoices() {
   if (!isAdmin()) return;
 
@@ -109,6 +119,7 @@ async function loadChoices() {
   }
 }
 
+// Delete an order after confirmation, freeing the reserved seat(s) for that showing
 async function deleteOrder(o) {
   if (!confirm(`${tr('adminOrders.confirmDelete', 'Delete order')} #${o.order_id} (${o.username}, ${o.movie_name})?`)) return;
 
@@ -117,8 +128,9 @@ async function deleteOrder(o) {
     headers: authHeaders(),
   });
   if (res.ok) {
+    // Hide the edit form if the deleted order was currently open
     if (editingId === o.order_id) resetForm();
-    show(tr('adminOrders.deleted', 'Order deleted. That seat is available again.'));
+    show(tr('adminOrders.deleted', 'Order deleted. The reserved seat(s) are available again.'));
     loadOrders();
   } else {
     const err = await res.json().catch(() => ({}));
@@ -126,6 +138,7 @@ async function deleteOrder(o) {
   }
 }
 
+// Reveal the edit form and pre-select the order's current user and showing
 function startEdit(o) {
   editingId = o.order_id;
   userSelect.value = o.user_id;
@@ -136,6 +149,7 @@ function startEdit(o) {
   form.scrollIntoView({ behavior: 'smooth' });
 }
 
+// Clear edit state and hide the edit form
 function resetForm() {
   editingId = null;
   form.hidden = true;
@@ -146,6 +160,7 @@ cancelBtn.addEventListener('click', () => {
   show('');
 });
 
+// Submit updated user and showing selection for the active order
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (editingId === null) return;
@@ -169,6 +184,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+// Load form choices and orders when authenticated as admin, or clear view on logout
 function initOrdersAdmin() {
   if (isAdmin()) {
     loadChoices();
@@ -179,7 +195,9 @@ function initOrdersAdmin() {
   }
 }
 
+// Re-initialize on auth changes and re-render table labels on language change
 window.addEventListener('auth-changed', initOrdersAdmin);
 window.addEventListener('language-changed', loadOrders);
 
+// Initial load
 initOrdersAdmin();

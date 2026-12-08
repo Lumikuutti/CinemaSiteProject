@@ -13,6 +13,8 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky admin navbar with return button to Admin Tools -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
@@ -48,13 +50,17 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Shown by auth.js if the user is not logged in as an admin -->
     <div id="admin-guard" hidden>
       <p data-i18n="admin.guardText">Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
 
+    <!-- Protected movie management view; hidden until admin role is verified -->
     <div class="main" hidden>
       <h1 data-i18n="adminMovies.heading">Movies</h1>
 
+      <!-- Movie catalog table populated dynamically by movies-admin.js -->
       <table border="1">
         <thead>
           <tr>
@@ -70,6 +76,7 @@
         <tbody id="movie-rows"></tbody>
       </table>
 
+      <!-- Shared create/edit form -->
       <h2 id="form-title" data-i18n="adminMovies.addTitle">Add a movie</h2>
       <form id="add-form">
         <label><span data-i18n="adminMovies.colName">Name</span> <input name="movie_name" required /></label><br />
@@ -78,6 +85,7 @@
         <label><span data-i18n="adminMovies.colGenres">Genres</span> <input name="movie_genres" placeholder="Drama, Comedy" data-i18n-placeholder="adminMovies.genresPlaceholder" required /></label><br />
         <label><span data-i18n="adminMovies.colAge">Age rating</span> <input name="movie_age_rating" type="number" min="0" /></label><br />
 
+        <!-- Hidden native file input controlled by custom button for i18n support -->
         <span data-i18n="adminMovies.colPoster">Poster</span>
         <input name="movie_poster" id="poster-input" type="file" accept="image/png, image/jpeg, image/webp" hidden />
         <button type="button" id="poster-btn" data-i18n="adminMovies.chooseFile">Choose file...</button>
@@ -90,6 +98,7 @@
       <p id="message" role="status"></p>
     </div>
 
+    <!-- Admin login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -112,6 +121,8 @@
     <footer>
       <p class="footer-title"><strong>Cinema Vault</strong></p>
     </footer>
+
+    <!-- Load i18n and auth helpers before movie CRUD logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/movies-admin.js"></script>

@@ -5,6 +5,8 @@ import { avatarUpload } from '../middlewares/upload.js';
 
 const router = Router();
 
+// Public authentication and registration endpoints
+
 /**
  * @api {post} /users/login Log in
  * @apiName LoginUser
@@ -60,6 +62,8 @@ router.post('/login', loginUser);
  */
 router.post('/', addUser);
 
+// Protected user management and profile endpoints
+
 /**
  * @api {get} /users List users
  * @apiName GetUsers
@@ -105,7 +109,7 @@ router.get('/:id', requireAuth, requireSelfOrAdmin, getUser);
  * @apiPermission SelfOrAdmin
  * @apiUse AuthHeader
  * @apiDescription Send JSON or <code>multipart/form-data</code>. An avatar is uploaded in the file
- * field <code>user_avatar</code> (JPEG, PNG or WebP, max 5 MB); the old avatar file is deleted.
+ * field <code>user_avatar</code> (JPEG, PNG or WebP, max 10 MB); the old avatar file is deleted.
  *
  * @apiParam {Number} id User id.
  * @apiBody {String} username Username (3-50 characters).

@@ -13,6 +13,8 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky admin navbar with return button to Admin Tools -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
@@ -48,13 +50,17 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Shown by auth.js if the user is not logged in as an admin -->
     <div id="admin-guard" hidden>
       <p data-i18n="admin.guardText">Admin access required. Please log in with an administrator account to view and manage this page.</p>
     </div>
 
+    <!-- Protected order management view; hidden until admin role is verified -->
     <div class="main" hidden>
       <h1 data-i18n="adminOrders.heading">Orders</h1>
 
+      <!-- Orders table populated dynamically by orders-admin.js -->
       <table border="1">
         <thead>
           <tr>
@@ -70,14 +76,17 @@
         <tbody id="order-rows"></tbody>
       </table>
 
+      <!-- Edit-only form -->
       <form id="edit-form" hidden>
         <h2 id="form-title" data-i18n="adminOrders.editTitle">Edit order</h2>
         <label>
           <span data-i18n="adminOrders.colUser">User</span>
+          <!-- Populated with registered users via /api/users -->
           <select id="user-select" required></select>
         </label><br />
         <label>
           <span data-i18n="adminOrders.colShowing">Showing</span>
+          <!-- Populated with available showings via /api/showings -->
           <select id="showing-select" required></select>
         </label><br />
         <button type="submit" data-i18n="common.saveChanges">Save changes</button>
@@ -87,6 +96,7 @@
       <p id="message" role="status"></p>
     </div>
 
+    <!-- Admin login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -109,6 +119,8 @@
     <footer>
       <p class="footer-title"><strong>Cinema Vault</strong></p>
     </footer>
+
+    <!-- Load i18n and auth helpers before order management logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/orders-admin.js"></script>

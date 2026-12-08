@@ -13,32 +13,38 @@
   <body>
     <div class="side1"></div>
     <div class="side2"></div>
+
+    <!-- Sticky navigation bar and site banner -->
     <div id="header">
       <div id="nav">
         <div id="logo"></div>
 
+        <!-- Mobile dropdown menu -->
         <div class="dropdown" hidden>
-         <button class="dropbtn" data-i18n="nav.menu">Menu</button>
+          <button class="dropbtn" data-i18n="nav.menu">Menu</button>
           <div class="dropdown-content">
-            <a href="index.html" class="active-page" data-i18n="nav.home">Home</a>
-            <a href="showings.html" data-i18n="nav.showings">Showings</a>
+            <a href="index.html" data-i18n="nav.home">Home</a>
+            <a href="showings.html" class="active-page" data-i18n="nav.showings">Showings</a>
             <a href="orders.html" data-i18n="nav.orders">Orders</a>
             <a href="users.html" class="profile-link" hidden data-i18n="nav.profile">Users</a>
           </div>
         </div>
         
+        <!-- Desktop navigation links -->
         <div class="links">
           <a href="index.html" data-i18n="nav.home">Home</a>
-          <a href="showings.html" class="active-page" class="active-page" data-i18n="nav.showings">Showings</a>
+          <a href="showings.html" class="active-page" data-i18n="nav.showings">Showings</a>
           <a href="orders.html" data-i18n="nav.orders">Orders</a>
           <a href="users.html" id="profile-link" hidden data-i18n="nav.profile">Profile</a>
         </div>
+
+        <!-- Auth controls toggled by auth.js -->
         <div class="login-logout">
-            <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
-            <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
-            <span id="nav-username" hidden></span>
-            <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
-          </div>
+          <button id="login-open-btn" type="button" data-i18n="nav.login">Login</button>
+          <button id="register-open-btn" type="button" data-i18n="nav.register">Register</button>
+          <span id="nav-username" hidden></span>
+          <button id="logout-btn" type="button" hidden data-i18n="nav.logout">Logout</button>
+        </div>
       </div>
       <div class="banner-space">
         <div class="stars">
@@ -61,52 +67,63 @@
       </div>
     </div>
     <div class="no-clip"></div>
+
+    <!-- Main showings browser: multi-criteria filters and schedule grid -->
     <div class="main">
       <div id="search">
         <div>
-        <label>
-          <span data-i18n="showings.movie">Movie</span>
-          <select id="movie-filter">
-            <option value="" data-i18n="showings.allMovies">All Movies</option>
-          </select>
-        </label>
+          <!-- Populated dynamically with movies that have scheduled showings -->
+          <label>
+            <span data-i18n="showings.movie">Movie</span>
+            <select id="movie-filter">
+              <option value="" data-i18n="showings.allMovies">All Movies</option>
+            </select>
+          </label>
 
-        <label>
-          <span data-i18n="showings.month">Month</span>
-          <select id="month-filter">
-            <option value="" data-i18n="showings.allMonths">All Months</option>
-            <option value="0" data-i18n="showings.month0">January</option>
-            <option value="1" data-i18n="showings.month1">February</option>
-            <option value="2" data-i18n="showings.month2">March</option>
-            <option value="3" data-i18n="showings.month3">April</option>
-            <option value="4" data-i18n="showings.month4">May</option>
-            <option value="5" data-i18n="showings.month5">June</option>
-            <option value="6" data-i18n="showings.month6">July</option>
-            <option value="7" data-i18n="showings.month7">August</option>
-            <option value="8" data-i18n="showings.month8">September</option>
-            <option value="9" data-i18n="showings.month9">October</option>
-            <option value="10" data-i18n="showings.month10">November</option>
-            <option value="11" data-i18n="showings.month11">December</option>
-          </select>
-        </label>
+          <!-- Month values (0-11) match JavaScript Date.prototype.getMonth() -->
+          <label>
+            <span data-i18n="showings.month">Month</span>
+            <select id="month-filter">
+              <option value="" data-i18n="showings.allMonths">All Months</option>
+              <option value="0" data-i18n="showings.month0">January</option>
+              <option value="1" data-i18n="showings.month1">February</option>
+              <option value="2" data-i18n="showings.month2">March</option>
+              <option value="3" data-i18n="showings.month3">April</option>
+              <option value="4" data-i18n="showings.month4">May</option>
+              <option value="5" data-i18n="showings.month5">June</option>
+              <option value="6" data-i18n="showings.month6">July</option>
+              <option value="7" data-i18n="showings.month7">August</option>
+              <option value="8" data-i18n="showings.month8">September</option>
+              <option value="9" data-i18n="showings.month9">October</option>
+              <option value="10" data-i18n="showings.month10">November</option>
+              <option value="11" data-i18n="showings.month11">December</option>
+            </select>
+          </label>
 
-        <label>
-          <span data-i18n="showings.date">Date</span>
-          <input type="date" id="date-filter" />
-        </label>
+          <label>
+            <span data-i18n="showings.date">Date</span>
+            <input type="date" id="date-filter" />
+          </label>
         </div>
+
+        <!-- Quick date preset buttons with aria-pressed state managed by showings.js -->
         <div> 
-        <button type="button" id="all-dates" aria-pressed="true" data-i18n="showings.allUpcoming">All Upcoming</button>
-        <button type="button" id="today-btn" aria-pressed="false" data-i18n="showings.today">Today</button>
-        <button type="button" id="week-btn" aria-pressed="false" data-i18n="showings.thisWeek">This Week</button>
+          <button type="button" id="all-dates" aria-pressed="true" data-i18n="showings.allUpcoming">All Upcoming</button>
+          <button type="button" id="today-btn" aria-pressed="false" data-i18n="showings.today">Today</button>
+          <button type="button" id="week-btn" aria-pressed="false" data-i18n="showings.thisWeek">This Week</button>
         </div>
+
+        <!-- Venue checkboxes injected dynamically by showings.js -->
         <div id="venue-filters"></div>
       </div>
+
+      <!-- Filtered showing cards container -->
       <div id="showings-list">
         <div id="showings"></div>
       </div>
     </div>
 
+    <!-- Showing details modal with live ticket availability and booking link -->
     <dialog class="movie-showing-dialog" id="showing-dialog">
       <div>
         <h2 id="showing-dialog-title"></h2>
@@ -116,6 +133,7 @@
       </div>
     </dialog>
 
+    <!-- User login modal -->
     <dialog id="login">
       <div>
         <h2 data-i18n="auth.loginTitle">Login</h2>
@@ -138,6 +156,7 @@
       </form>
     </dialog>
 
+    <!-- User registration modal -->
     <dialog id="register">
       <div>
         <h2 data-i18n="auth.registerTitle">Register</h2>
@@ -182,6 +201,8 @@
         <p><span data-i18n="footer.emailLabel">Customer Service:</span> asiakaspalvelu@cinemavault.fi</p>
       </div>
     </footer>
+
+    <!-- Load i18n and auth helpers before showings filtering and modal logic -->
     <script src="js/i18n.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/showings.js"></script>
