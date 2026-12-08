@@ -3,29 +3,29 @@
 Repo for 2nd year first group project
 Build with VScode and utilizing Type/Javascript, HTML, CSS.
 
-CinemaSiteProject/
-├── database/           # SQL files to be run as source when creating Database
-├── public/             # Static files
-├── src/                # Source Coode for the site
-│   ├── controllers/    # Controllers that determine what gets called from models or middlewares
-│   ├── docs/           # API Documentation
-│   ├── middlewares/    # Helpful functions
-│   ├── models/         # Back-end functions
-│   ├── routes/         # Routing for requests
-│   ├── utils/          # Common Tools and static parameters
-│   ├── views/          # Serving pages based on code
-│   ├── CSProject.lnk   # Part of password hashing
-│   └── index.js        # Main program to be run on start-up
-├── tests/              # Files for testing the project
-├── uploads/            # User uploaded files
-├── .env.example        # .env file sample
-├── .gitignore          # Files not included version control
-├── apidoc.json         # Apidoc configuration
-├── eslint.config.js    # ES-Lint configuration
-├── package-lock.json   # Dependencies configuration
-├── package.json        # Dependencies and scripts
-├── prettierrc.json     # Code readability configuration
-└── README.md           # Project overview, rules, database overview, usage overview
+CinemaSiteProject/\
+├── database/           # SQL files to be run as source when creating Database\
+├── public/             # Static files\
+├── src/                # Source Coode for the site\
+│   ├── controllers/    # Controllers that determine what gets called from models or middlewares\
+│   ├── docs/           # API Documentation\
+│   ├── middlewares/    # Helpful functions\
+│   ├── models/         # Back-end functions\
+│   ├── routes/         # Routing for requests\
+│   ├── utils/          # Common Tools and static parameters\
+│   ├── views/          # Serving pages based on code\
+│   ├── CSProject.lnk   # Part of password hashing\
+│   └── index.js        # Main program to be run on start-up\
+├── tests/              # Files for testing the project\
+├── uploads/            # User uploaded files\
+├── .env.example        # .env file sample\
+├── .gitignore          # Files not included version control\
+├── apidoc.json         # Apidoc configuration\
+├── eslint.config.js    # ES-Lint configuration\
+├── package-lock.json   # Dependencies configuration\
+├── package.json        # Dependencies and scripts\
+├── prettierrc.json     # Code readability configuration\
+└── README.md           # Project overview, rules, database overview, usage overview\
 
 # Commit-message rules
 
