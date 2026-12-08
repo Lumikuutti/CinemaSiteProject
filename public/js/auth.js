@@ -21,6 +21,28 @@ const registerForm = document.getElementById('register-form');
 const loginMessage = document.getElementById('login-message');
 const registerMessage = document.getElementById('register-message');
 
+const dropdown = document.getElementsByClassName('dropdown');
+// const dropContent = document.getElementsByClassName('dropdown-content')
+
+if(dropdown) {
+  Array.from(dropdown).forEach(drop => {
+    const dropBtn = drop.querySelector('.dropbtn');
+    const dropContent = drop.querySelector('.dropdown-content')
+
+    if (dropBtn && dropContent) {
+      dropBtn.addEventListener('click', (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      dropContent.classList.toggle('open');
+      })
+
+      document.addEventListener('click', () => {
+      dropContent.classList.remove('open');
+      })
+    } 
+  });
+}
+
 function tr(key, fallback) {
   return window.i18n ? window.i18n.t(key, fallback) : fallback;
 }

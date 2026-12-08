@@ -661,6 +661,10 @@ footer > p {
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .dropdown:hover .dropdown-content {display: block;}
+}
+
 @media screen and (max-width: 1100px) {
   #banner, #banner2 {
     display: none;
@@ -731,6 +735,10 @@ footer > p {
 
 .dropdown:hover .dropbtn {
   background-color: var(--dark-coffee)}
+
+.open {
+  display: block;
+}
 
 }
 
