@@ -711,6 +711,7 @@ footer > p {
   background-color: var(--dark-coffee);
   min-width: 100px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  margin-top: 70%;
 }
 
 .dropdown-content a {
@@ -723,7 +724,6 @@ footer > p {
 .dropdown-content button {
   border-radius: 0;
   width: 100%;
-  margin: 0;
   background-color: var(--dark-coffee);
   color: var(--harvest-gold);
 }
@@ -820,12 +820,18 @@ footer > p {
 }
 
 @media screen and (max-width: 480px) {
-    #nav .login-logout > a {
-      align-self: center;
-      padding-right: 0.5em;
-    }
-  #logo, .nav-avatar {
+  #nav .login-logout > a {
+    align-self: center;
+    padding-right: 0.5em;
+  }
+
+  .nav-avatar {
     display: none;
+  }
+
+  #logo {
+    width: 30px;
+    background-position: top;
   }
 
   th, td{
