@@ -62,29 +62,44 @@ function renderAdminMenu() {
   if (!nav) return;
 
   const existing = document.getElementById('admin-tools-btn');
+  const existingDropdownLink = nav.querySelector('.admin-tools-dropdown-link');
+  const dropdownContent = nav.querySelector('.dropdown-content');
+  const label = tr('nav.adminTools', 'Admin Tools');
 
   if (!isAdmin() || isAdminPageCheck()) {
     if (existing) existing.remove();
+    if (existingDropdownLink) existingDropdownLink.remove();
     return;
   }
 
   if (existing) {
-    existing.textContent = tr('nav.adminTools', 'Admin Tools');
-    return;
+    existing.textContent = label;
+  } else {
+    const link = document.createElement('a');
+    link.id = 'admin-tools-btn';
+    link.href = 'admin-tools.html';
+    link.textContent = label;
+
+    if (navUsername && navUsername.parentNode) {
+      navUsername.parentNode.insertBefore(link, navUsername);
+    } else if (loginOpenBtn && loginOpenBtn.parentNode) {
+      loginOpenBtn.parentNode.insertBefore(link, loginOpenBtn);
+    } else {
+      const linksContainer = nav.querySelector('.links') || nav;
+      linksContainer.appendChild(link);
+    }
   }
 
-  const link = document.createElement('a');
-  link.id = 'admin-tools-btn';
-  link.href = 'admin-tools.html';
-  link.textContent = tr('nav.adminTools', 'Admin Tools');
-
-  if (navUsername && navUsername.parentNode) {
-    navUsername.parentNode.insertBefore(link, navUsername);
-  } else if (loginOpenBtn && loginOpenBtn.parentNode) {
-    loginOpenBtn.parentNode.insertBefore(link, loginOpenBtn);
-  } else {
-    const linksContainer = nav.querySelector('.links') || nav;
-    linksContainer.appendChild(link);
+  if (dropdownContent) {
+    if (existingDropdownLink) {
+      existingDropdownLink.textContent = label;
+    } else {
+      const dropLink = document.createElement('a');
+      dropLink.className = 'admin-tools-dropdown-link';
+      dropLink.href = 'admin-tools.html';
+      dropLink.textContent = label;
+      dropdownContent.appendChild(dropLink);
+    }
   }
 }
 
